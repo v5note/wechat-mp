@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // scripts/build.mjs — 按 spec.json 生成整套：贴图卡片 + 文章封面 + 正文配图 + 文案 + 发布清单
+// v0.1.2：面板类主视觉跟内容走（.fill.fit）+ 代码窗行号；check.mjs 增加主视觉密度校验
 // v0.1.1：文章改为微信可粘贴片段（仅 section/p/strong/img）+ 浏览器「复制全文」导入页
 //   支持 phone / desktop / bento / flowchart / promo 五种画面风格卡片与 hero
 // 用法: node scripts/build.mjs --spec examples/demo/v1-dark.spec.json --out examples/demo/v1-dark

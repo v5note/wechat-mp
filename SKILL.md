@@ -4,7 +4,7 @@ description: 微信公众号内容生产工坊（贴图 + 长文 + 可选视频�
 allowed-tools: Bash, Read, Write, Edit, Glob, Grep
 metadata:
   author: "wechat-mp"
-  version: "0.1.1"
+  version: "0.1.2"
   homepage: "https://github.com/v5note/wechat-mp"
   repository: "https://github.com/v5note/wechat-mp"
   license: "MIT"
