@@ -288,6 +288,7 @@
 | 大小格墙 | `bento` | items[{t,d,icon,num,tags,span,tall,tone}] + cols | 3–4 列；一块 accent + 一块 ink |
 | 流程图 | `flowchart` | start / steps[{t,d}] / decision{q,yes,no} / end | 2–4 步 + 1 判断；高 ≥900 的配图 |
 | 产品舞台 | `promo` | device(phone/desktop) / src / tags / price / priceNote | 一屏一产品一价格；卖点 ≤3 |
+| 真实截图 | `shot` | url / src / caption | **有真图必须用它**：用户/官方截图存 `ref/`，src 填仓库根相对路径；禁自绘示意 UI 顶替（结构图除外）；图注标来源 |
 
 对应卡片变体 `cover` / `point` / `diagram` / `compare` / `list` / `grid` / `stat` / `quote` / `ending` / `phone` / `desktop` / `bento` / `flowchart` / `promo` 已在 `scripts/visuals.mjs` 注册，字段见 [style-catalog](style-catalog.md) 第 1 节。
 

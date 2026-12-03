@@ -5,7 +5,7 @@ import { qrSvg } from './qr.mjs';
 import { join, dirname, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 // 把本地图片读成 data URI，避免相对路径在渲染临时目录里失效（真实品牌截图用）
 export function dataUri(p){

@@ -4,7 +4,7 @@
 // 退出码：0 全过；1 有硬错误。
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
-import { CARD_VARIANTS } from './visuals.mjs';
+import { ROOT, CARD_VARIANTS } from './visuals.mjs';
 import { checkQr } from './qr-check.mjs';
 import { themeOf, comparePair } from './palette.mjs';
 import { MP_SAFE_TAGS, MP_DROP_ATTRS } from './article-tokens.mjs';
@@ -253,6 +253,36 @@ export function checkVersion(dir, specPath) {
       if (!min) continue;
       const got = HERO_COUNT[hero.type](hero);
       if (got < min) fail(tag + ' 主视觉 ' + hero.type + ' 只有 ' + got + ' 项（至少 ' + min + '），画面会空洞；请充实内容或换 hero 类型');
+    }
+    // ---- 真图优先：案例提供了 ref/ 素材时，spec 必须引用；引用的素材文件必须存在 ----
+    // （用户/官方给的截图不许自绘示意 UI 顶替；流程图/时序图等结构图不在此列）
+    const specRoot = dirname(sp);
+    const refDir = join(specRoot, 'ref');
+    if (existsSync(refDir) && statSync(refDir).isDirectory()) {
+      const refFiles = readdirSync(refDir).filter((f) => /\.(png|jpe?g|webp|svg)$/i.test(f));
+      const used = new Set();
+      const collect = (h) => { if (h && h.src) used.add(String(h.src).replace(/^\.\//, '')); };
+      cards.forEach((c) => {
+        collect(c.hero);
+        if (c.hero && c.hero.type === 'promo') collect(c.hero);
+        if (c.variant === 'cover' && c.hero) collect(c.hero);
+        (c.items || []).forEach((it) => { if (it && it.src) collect(it); });
+      });
+      if (spec.brand && spec.brand.logoImg) used.add(String(spec.brand.logoImg).replace(/^\.\//, ''));
+      (spec.article && spec.article.sections || []).forEach((sec) => { if (sec.figure && sec.figure.hero) collect(sec.figure.hero); });
+      if (spec.article && spec.article.cover && spec.article.cover.hero) collect(spec.article.cover.hero);
+      if (spec.video && spec.video.cover && spec.video.cover.hero) collect(spec.video.cover.hero);
+      // spec 内引用（不管指向哪）先按文件名归一，再与 ref/ 对账
+      const refNames = new Set(refFiles);
+      const usedNames = new Set([...used].map((p) => p.split('/').pop()));
+      const missing = [...used].filter((p) => !existsSync(join(ROOT, p)) && !existsSync(join(specRoot, p)));
+      for (const m of missing) fail('引用的素材文件不存在: ' + m);
+      const unused = [...refNames].filter((n) => !usedNames.has(n));
+      if (refFiles.length && !used.size) {
+        fail('案例提供了 ' + refFiles.length + ' 张 ref/ 素材（' + refNames.values().next().value + ' 等），但 spec 一张都没嵌用——真图优先，请用 hero.type:"shot"（src 填 ref/ 图片路径）嵌入贴图与文章配图，不许自绘示意 UI 顶替（流程图/时序图除外）');
+      } else if (unused.length) {
+        warn('ref/ 有 ' + unused.length + ' 张素材未用到（' + unused.slice(0, 3).join(', ') + (unused.length > 3 ? ' …' : '') + '）；确认这些画面无需真图');
+      }
     }
     // 首图（封面卡）是钩子：标题短、有卖点条或首屏预览，标题不得缩到内页字号（见 image-design-system 4.1）
     const cover = cards[0] || {};
