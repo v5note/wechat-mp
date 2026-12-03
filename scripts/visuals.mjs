@@ -84,12 +84,16 @@ export function mockBoard(){
 }
 
 // ---------- code window ----------
+// 行号淡显（image-design-system.md §5）：用表格式双列布局，行号右对齐、不参与复制语义。
+// 行数少时字号升档，避免 4–6 行的小代码块在大窗里显得空。
 export function codeWindow(file, lines){
-  var body = (lines||[]).map(function(l){
-    if(typeof l === 'string'){ return esc(l); }
-    return '<span class="' + (l.cls||'') + '">' + esc(l.text) + '</span>';
-  }).join('\n');
-  return '<div class="code"><div class="cbar"><span class="bdot r"></span><span class="bdot y"></span><span class="bdot g"></span>' +
+  var ls = lines || [];
+  var big = ls.length <= 6;
+  var body = ls.map(function(l, i){
+    var text = typeof l === 'string' ? esc(l) : '<span class="' + (l.cls||'') + '">' + esc(l.text) + '</span>';
+    return '<div class="cline"><span class="clno">' + (i + 1) + '</span><span class="cltx">' + text + '</span></div>';
+  }).join('');
+  return '<div class="code' + (big ? ' code-lg' : '') + '"><div class="cbar"><span class="bdot r"></span><span class="bdot y"></span><span class="bdot g"></span>' +
     '<span class="cname">' + esc(file||'file') + '</span></div><div class="cbody">' + body + '</div></div>';
 }
 
@@ -459,7 +463,7 @@ export function buildPhone(c){
     return (c.kicker ? '<div class="kicker">' + esc(c.kicker) + '</div>' : '') +
       (c.title ? '<h2 class="headline sm ' + (c.kicker ? 'mt-m' : '') + '">' + titleHtml(c.title, c.accent) + '</h2>' : '') +
       (c.sub ? '<div class="body mt-s">' + esc(c.sub) + '</div>' : '') +
-      '<div class="fill">' + heroHtml + '</div>';
+      fillWrap(heroHtml, c.hero || { type: 'phone', screen: c.screen || 'chat', name: c.app, messages: c.messages, items: c.items });
   }
   return '<div class="splitdevice phone-split">' + text + '<div class="sdvis">' + heroHtml + '</div></div>';
 }
@@ -469,7 +473,7 @@ export function buildDesktop(c){
   if (c.kicker) out += '<div class="kicker">' + esc(c.kicker) + '</div>';
   if (c.title) out += '<h2 class="headline sm ' + (c.kicker ? 'mt-m' : '') + '">' + titleHtml(c.title, c.accent) + '</h2>';
   if (c.body) out += '<p class="body mt-s" style="max-width:940px">' + esc(c.body) + '</p>';
-  out += '<div class="fill">' + hero(c.hero || { type: 'desktop', app: c.app, ui: c.ui }) + '</div>';
+  out += fillWrap(hero(c.hero || { type: 'desktop', app: c.app, ui: c.ui }), c.hero || { type: 'desktop' });
   if (c.caption) out += '<div class="caption mt-s">' + esc(c.caption) + '</div>';
   return out;
 }
@@ -479,7 +483,7 @@ export function buildBento(c){
   if (c.kicker) out += '<div class="kicker' + (c.kickerPill ? ' pill' : '') + '">' + esc(c.kicker) + '</div>';
   if (c.title) out += '<h2 class="headline sm ' + (c.kicker ? 'mt-m' : '') + '">' + titleHtml(c.title, c.accent) + '</h2>';
   if (c.body) out += '<p class="body mt-s" style="max-width:940px">' + esc(c.body) + '</p>';
-  out += '<div class="fill">' + hero(c.hero || { type: 'bento', items: c.items, cols: c.cols }) + '</div>';
+  out += fillWrap(hero(c.hero || { type: 'bento', items: c.items, cols: c.cols }), c.hero || { type: 'bento' });
   if (c.caption) out += '<div class="caption mt-s">' + esc(c.caption) + '</div>';
   return out;
 }
@@ -488,7 +492,7 @@ export function buildFlowchart(c){
   let out = '';
   if (c.kicker) out += '<div class="kicker">' + esc(c.kicker) + '</div>';
   if (c.title) out += '<h2 class="headline sm ' + (c.kicker ? 'mt-m' : '') + '">' + titleHtml(c.title, c.accent) + '</h2>';
-  out += '<div class="fill">' + hero(c.hero || { type: 'flowchart', start: c.start, steps: c.steps, decision: c.decision, end: c.end }) + '</div>';
+  out += fillWrap(hero(c.hero || { type: 'flowchart', start: c.start, steps: c.steps, decision: c.decision, end: c.end }), c.hero || { type: 'flowchart' });
   if (c.caption) out += '<div class="caption mt-s">' + esc(c.caption) + '</div>';
   return out;
 }
@@ -517,6 +521,11 @@ export function buildPromo(c){
 export const CARD_VARIANTS = ['cover', 'point', 'diagram', 'compare', 'list', 'grid', 'stat', 'quote', 'ending', 'phone', 'desktop', 'bento', 'flowchart', 'promo'];
 
 // ---------- generic hero dispatcher ----------
+// 面板类主视觉：高度跟内容（.fill.fit），由 .main 垂直居中；设备类保持 .fill 撑满。
+const FIT_TYPES = new Set(['code','kv','checklist','blist','matrix','stats','steps','stack','flow','tiles','ring','compare','flowchart']);
+export function fillWrap(heroHtml, heroObj){
+  return '<div class="fill' + (heroObj && FIT_TYPES.has(heroObj.type) ? ' fit' : '') + '">' + heroHtml + '</div>';
+}
 export function hero(h){
   if(!h) return '';
   if(h.type === 'browser'){ return browserFrame(h.url, h.ui === 'list' ? mockList() : (h.ui === 'board' ? mockBoard() : mockDashboard())); }
@@ -702,7 +711,7 @@ export function buildPoint(c){
   if(c.label){ out += '<div class="chip accent" style="align-self:flex-start">' + (c.labelIcon ? ic(c.labelIcon) : '') + esc(c.label) + '</div>'; }
   if(c.title){ out += '<h2 class="headline sm ' + (c.label ? 'mt-m' : '') + '">' + titleHtml(c.title, c.accent) + '</h2>'; }
   if(c.body){ out += '<p class="body mt-m" style="max-width:900px">' + esc(c.body) + '</p>'; }
-  if(c.hero){ out += '<div class="fill">' + hero(c.hero) + '</div>'; }
+  if(c.hero){ out += fillWrap(hero(c.hero), c.hero); }
   return out;
 }
 
@@ -710,7 +719,8 @@ export function buildDiagram(c){
   var out = '';
   if(c.kicker){ out += '<div class="kicker">' + esc(c.kicker) + '</div>'; }
   if(c.title){ out += '<h2 class="headline sm ' + (c.kicker ? 'mt-m' : '') + '">' + titleHtml(c.title, c.accent) + '</h2>'; }
-  if(c.hero){ out += '<div class="fill">' + hero(c.hero) + '</div>'; }
+  if(c.body){ out += '<p class="body mt-s" style="max-width:940px">' + esc(c.body) + '</p>'; }
+  if(c.hero){ out += fillWrap(hero(c.hero), c.hero); }
   if(c.caption){ out += '<div class="caption mt-m">' + esc(c.caption) + '</div>'; }
   return out;
 }
@@ -784,7 +794,7 @@ export function buildGrid(c){
   var out = '';
   if(c.kicker){ out += '<div class="kicker' + (c.kickerPill ? ' pill' : '') + '">' + esc(c.kicker) + '</div>'; }
   if(c.title){ out += '<h2 class="headline sm ' + (c.kicker ? 'mt-m' : '') + '">' + titleHtml(c.title, c.accent) + '</h2>'; }
-  if(c.hero){ out += '<div class="fill">' + hero(c.hero) + '</div>'; }
+  if(c.hero){ out += fillWrap(hero(c.hero), c.hero); }
   else if(c.items){ out += '<div class="mt-l">' + matrix(c.items, c.cols, c.compact) + '</div>'; }
   if(c.caption){ out += '<div class="caption mt-s">' + esc(c.caption) + '</div>'; }
   return out;

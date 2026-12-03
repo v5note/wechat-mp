@@ -222,6 +222,38 @@ export function checkVersion(dir, specPath) {
     else ok('主题 ' + spec.theme + '（' + tone + '）');
     const cards = spec.cards || [];
     if (cards.length < 5 || cards.length > 9) fail('spec.cards ' + cards.length + ' 张，应为 5–9');
+    // ---- 主视觉密度：面板类主视觉行数/条数太少时会被拉伸成「中间空洞」的大框（见 tokens.css .fill 注释）----
+    const HERO_MIN = {
+      code: 8,        // 代码窗：少于 8 行的终端截图信息量不够
+      kv: 4, checklist: 4, blist: 3, matrix: 4, stats: 3,
+      steps: 3, stack: 3, flow: 3, tiles: 3,
+    };
+    const HERO_COUNT = {
+      code: (h) => (h.lines || []).length,
+      kv: (h) => (h.rows || []).length,
+      checklist: (h) => (h.items || []).length,
+      blist: (h) => (h.items || []).length,
+      matrix: (h) => (h.items || []).length,
+      stats: (h) => (h.items || []).length,
+      steps: (h) => (h.nodes || h.items || []).length,
+      stack: (h) => (h.layers || []).length,
+      flow: (h) => (h.nodes || []).length,
+      tiles: (h) => (h.items || []).length,
+    };
+    // 封面类钩子（卡0 cover / article.cover / video.cover）本来就只放 2 个卖点且模板按自然高度居中，豁免密度门
+    const hookSpots = [];
+    cards.forEach((c, i) => {
+      if (c.variant !== 'cover' && c.hero) hookSpots.push({ tag: '卡' + (i + 1), hero: c.hero });
+    });
+    ((spec.article && spec.article.sections) || []).forEach((sec, i) => {
+      if (sec.figure && sec.figure.hero) hookSpots.push({ tag: '图' + (i + 1), hero: sec.figure.hero });
+    });
+    for (const { tag, hero } of hookSpots) {
+      const min = HERO_MIN[hero.type];
+      if (!min) continue;
+      const got = HERO_COUNT[hero.type](hero);
+      if (got < min) fail(tag + ' 主视觉 ' + hero.type + ' 只有 ' + got + ' 项（至少 ' + min + '），画面会空洞；请充实内容或换 hero 类型');
+    }
     // 首图（封面卡）是钩子：标题短、有卖点条或首屏预览，标题不得缩到内页字号（见 image-design-system 4.1）
     const cover = cards[0] || {};
     if (cover.variant !== 'cover') warn('首张卡不是 cover：首图建议用封面卡做钩子');

@@ -67,11 +67,31 @@
             "cls": ""
           },
           {
+            "text": "import { store } from \"./state\"",
+            "cls": ""
+          },
+          {
+            "text": "import { track } from \"./telemetry\"",
+            "cls": ""
+          },
+          {
+            "text": "",
+            "cls": ""
+          },
+          {
             "text": "export function boot() {",
             "cls": "ck"
           },
           {
-            "text": "  core.init(api);",
+            "text": "  store.load();            // 谁在改状态？",
+            "cls": ""
+          },
+          {
+            "text": "  core.init(api, store);",
+            "cls": ""
+          },
+          {
+            "text": "  track('boot');           // 事件从哪发出？",
             "cls": ""
           },
           {
@@ -418,8 +438,13 @@
               },
               {
                 "num": "新",
-                "t": "Atlas",
-                "d": "自动解析、一键出图、随仓库更新"
+                "t": "Atlas 出图",
+                "d": "自动解析、一键出图"
+              },
+              {
+                "num": "久",
+                "t": "随仓库更新",
+                "d": "代码一变，图跟着变"
               }
             ]
           }

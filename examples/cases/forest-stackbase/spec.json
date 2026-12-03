@@ -58,7 +58,7 @@
         "file": "docker-compose.yml",
         "lines": [
           {
-            "text": "# 四套服务，四份配置",
+            "text": "# 四套服务，四份配置，接缝自己焊",
             "cls": "cm"
           },
           {
@@ -66,20 +66,28 @@
             "cls": "ck"
           },
           {
-            "text": "  db:   postgres",
+            "text": "  db:   postgres      # 学一套新查询语言？",
             "cls": ""
           },
           {
-            "text": "  auth: keycloak",
+            "text": "  auth: keycloak      # 再部署一个认证服务",
             "cls": ""
           },
           {
-            "text": "  api:  nestjs",
+            "text": "  api:  nestjs        # 建表后接口自己写",
             "cls": ""
           },
           {
-            "text": "  file: minio",
+            "text": "  file: minio         # 权限怎么控？",
             "cls": ""
+          },
+          {
+            "text": "# token 怎么传、表变了接口要不要重发 ——",
+            "cls": "cm"
+          },
+          {
+            "text": "# 接缝处最容易出事故",
+            "cls": "cm"
           }
         ]
       }

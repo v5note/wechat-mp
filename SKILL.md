@@ -142,7 +142,7 @@ metadata:
     node scripts/check.mjs examples/demo/v1-dark examples/demo/v2-light
     node scripts/preview.mjs --demo examples/demo
 
-逐条核对：尺寸规格、安全区、标题/摘要字数、图注、md/html 同源、两版差异、样例齐全、（如出视频）视频三件套。
+逐条核对：尺寸规格、安全区、标题/摘要字数、图注、主视觉密度（面板类 hero 有最少项数，见 [image-design-system](references/image-design-system.md) §4.2，防画面空洞）、md/html 同源、两版差异、样例齐全、（如出视频）视频三件套。
 **完成标准**：`check.mjs` 0 fail（错误必修，警告逐条确认）；[publish-checklist](references/publish-checklist.md) 末尾自检全部通过。
 
 ## 目录导览

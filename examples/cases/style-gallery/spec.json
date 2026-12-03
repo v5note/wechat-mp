@@ -235,7 +235,15 @@
             "cls": ""
           },
           {
-            "text": "  export: [\"png\", \"svg\", \"link\"]",
+            "text": "  export: [\"png\", \"svg\", \"link\"],",
+            "cls": ""
+          },
+          {
+            "text": "  watch: true,   // 改一次，图跟着变",
+            "cls": ""
+          },
+          {
+            "text": "  write: false,  // 图不对代码动手",
             "cls": ""
           },
           {

@@ -130,9 +130,9 @@ function main() {
       voiceFile = join(work, 'voice-' + n + '.aiff');
       try {
         sh('say', ['-v', values.voice, '-r', '190', '-o', voiceFile, shot.voice]);
-        // 镜头时长 = max(分镜计划时长, 语音 + 0.5s)；旁白说完后画面仍停留计划时长，观众有时间读字
-        const vd = Math.round((mediaDuration(voiceFile) + 0.5) * 10) / 10;
-        dur = Math.max(2.6, r.end - r.start, vd);
+        // 镜头时长 = 旁白时长 + 0.8s 尾巴（够读完字幕就切）；不配音时用分镜里的计划时长
+        const vd = Math.round((mediaDuration(voiceFile) + 0.8) * 10) / 10;
+        dur = Math.max(2.6, vd);
       } catch {
         voiceFile = null;
       }
@@ -162,13 +162,17 @@ function main() {
     const inputs = [];
     const filters = [];
     segs.forEach(function (s, i) {
-      let src = s.voiceFile;
-      if (!src) {
-        src = join(work, 'sil-' + s.n + '.aiff');
-        sh('ffmpeg', ['-y', '-v', 'error', '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=mono', '-t', s.dur.toFixed(2), src]);
+      const src = join(work, 'aseg-' + s.n + '.wav');
+      if (s.voiceFile) {
+        // 语音后面补静音，使每段音频严格等于该镜画面时长（音画同步的关键）
+        sh('ffmpeg', ['-y', '-v', 'error', '-i', s.voiceFile,
+          '-af', 'aresample=44100,apad=whole_dur=' + s.dur.toFixed(2),
+          '-t', s.dur.toFixed(2), '-c:a', 'pcm_s16le', src]);
+      } else {
+        sh('ffmpeg', ['-y', '-v', 'error', '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=mono', '-t', s.dur.toFixed(2), '-c:a', 'pcm_s16le', src]);
       }
       inputs.push('-i', src);
-      filters.push('[' + i + ':a]aresample=44100,aformat=sample_fmts=s16:channel_layouts=mono[a' + i + ']');
+      filters.push('[' + i + ':a]aformat=sample_fmts=s16:channel_layouts=mono[a' + i + ']');
     });
     filters.push(segs.map(function (_, i) { return '[a' + i + ']'; }).join('') + 'concat=n=' + segs.length + ':v=0:a=1[out]');
     audioPath = join(work, 'voice.wav');
@@ -183,7 +187,7 @@ function main() {
   if (audioPath) args.push('-i', audioPath);
   else args.push('-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo');
   args.push('-vf', vf, '-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p',
-    '-r', '30', '-c:a', 'aac', '-b:a', '128k', '-shortest', '-movflags', '+faststart', mp4);
+    '-r', '30', '-c:a', 'aac', '-b:a', '128k', '-t', cursor.toFixed(2), '-movflags', '+faststart', mp4);
   sh('ffmpeg', args);
 
   const size = (readFileSync(mp4).length / 1024 / 1024).toFixed(1);

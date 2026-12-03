@@ -63,19 +63,39 @@
             "cls": "cm"
           },
           {
-            "text": "管理: 模型 / 工具 / 知识库",
+            "text": "管理面 (Server, Java)",
+            "cls": "cv"
+          },
+          {
+            "text": "  Agent / 模型 / MCP / Skill / RAG",
             "cls": ""
           },
           {
-            "text": "执行: Java / Python / Node",
+            "text": "",
             "cls": ""
           },
           {
-            "text": "位置: 服务端 / 进程 / 桌面",
+            "text": "执行面 (Client ×3)",
+            "cls": "cv"
+          },
+          {
+            "text": "  Java → AgentScope (Spring 业务)",
             "cls": ""
           },
           {
-            "text": "→ 一个控制面，把它们接起来",
+            "text": "  Python → LangGraph (数据/Agent 应用)",
+            "cls": ""
+          },
+          {
+            "text": "  Node.js → Pi Agent (TS 服务/桌面)",
+            "cls": ""
+          },
+          {
+            "text": "",
+            "cls": ""
+          },
+          {
+            "text": "→ NARP v2 · gRPC 双向流，把它们接起来",
             "cls": "ck"
           }
         ]
