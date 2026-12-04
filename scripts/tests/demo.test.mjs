@@ -11,6 +11,9 @@ import { planDirections } from '../directions-plan.mjs';
 import { listThemes, themeLabel } from '../theme-registry.mjs';
 import { route } from '../route.mjs';
 import { qrMatrix, qrSvg } from '../qr.mjs';
+import { runPool } from '../chrome.mjs';
+import { fillTemplate } from '../lib/html.mjs';
+import { pngSize } from '../lib/png.mjs';
 import * as visualsModule from '../visuals.mjs';
 
 const demo = 'examples/demo';
@@ -233,6 +236,26 @@ test('handbook card escapes unsafe colors and renders swatches', () => {
   });
   assert.ok(html.includes('background:#FAF6EF'));
   assert.ok(html.includes('background:transparent'));
+});
+
+test('router supports handbook theme and shared lib utilities work', async () => {
+  const r = route('整理一份设计规范图鉴和色卡手册');
+  assert.equal(r.theme, 'handbook');
+  assert.ok(r.cardVariants.includes('handbook'));
+  assert.equal(fillTemplate('{{A}}-{{B}}-{{A}}', { A: 'x', B: 'y' }), 'x-y-x');
+  const sz = pngSize('assets/case-banner.png');
+  assert.deepEqual(sz, { w: 1600, h: 720 });
+  let active = 0;
+  let maxActive = 0;
+  const out = await runPool([1, 2, 3, 4, 5].map((n) => async () => {
+    active++;
+    maxActive = Math.max(maxActive, active);
+    await new Promise((r) => setTimeout(r, 5));
+    active--;
+    return n * 2;
+  }), 2);
+  assert.deepEqual(out, [2, 4, 6, 8, 10]);
+  assert.ok(maxActive <= 2, 'concurrency exceeded: ' + maxActive);
 });
 
 test('directions demo has 3 thumbnails and a gate', () => {

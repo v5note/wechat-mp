@@ -8,8 +8,9 @@ import { parseArgs } from 'node:util';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
-import { renderHtml, ROOT } from './chrome.mjs';
+import { renderHtml, renderHtmlAsync, runPool, ROOT } from './chrome.mjs';
 import { buildCard, hero, esc, hl, chip, dataUri, setAssetBaseDir } from './visuals.mjs';
+import { fillTemplate as fill } from './lib/html.mjs';
 import { buildArticleHtml, buildArticlePreview, buildArticleImport, buildArticleMd } from './article.mjs';
 import { checkVersion } from './check.mjs';
 import { buildDemoOverviews } from './preview.mjs';
@@ -36,11 +37,6 @@ const tplCoverSq = readFileSync(join(ROOT,'templates/article-cover-square.html')
 const tplDiagram = readFileSync(join(ROOT,'templates/diagram.html'),'utf8');
 const tplVideo = readFileSync(join(ROOT,'templates/video-cover.html'),'utf8');
 
-function fill(tpl, map){
-  var out = tpl;
-  Object.keys(map).forEach(function(k){ out = out.split('{{'+k+'}}').join(map[k]); });
-  return out;
-}
 function cardHtml(card, idx, total){
   var badge = card.badge ? '<span class="badge' + (card.badgeGhost?' ghost':'') + '">' + esc(card.badge) + '</span>' : '';
   var map = {
@@ -55,14 +51,19 @@ mkdirSync(join(outDir,'cards'), { recursive: true });
 mkdirSync(join(outDir,'article','images'), { recursive: true });
 if(spec.video){ mkdirSync(join(outDir,'video'), { recursive: true }); }
 
+const renderJobs = [];
+
 // 1) cards
 const cardFiles = [];
 cards.forEach(function(card, i){
   var n = String(i+1).padStart(2,'0');
   var p = join(outDir,'cards','card-' + n + '.png');
-  renderHtml(cardHtml(card, i, cards.length), p, 1080, 1440, extraCss);
+  var html = cardHtml(card, i, cards.length);
   cardFiles.push(p);
-  console.log('  card', n, '->', p);
+  renderJobs.push(async function(){
+    await renderHtmlAsync(html, p, 1080, 1440, extraCss);
+    console.log('  card', n, '->', p);
+  });
 });
 
 // 2) article figures (assign src in order)
@@ -70,7 +71,8 @@ var figIndex = 0;
 (article.sections||[]).forEach(function(sec){
   if(sec.figure && sec.figure.hero){
     figIndex += 1;
-    var src = 'images/fig' + figIndex + '.png';
+    var idx = figIndex;
+    var src = 'images/fig' + idx + '.png';
     var tpl = fill(tplDiagram, {
       THEME: 't-' + theme,
       KICKER: esc(sec.figure.kicker || '图示'),
@@ -78,9 +80,12 @@ var figIndex = 0;
       VISUAL: hero(sec.figure.hero)
     });
     var h = sec.figure.height || 780;
-    renderHtml(tpl, join(outDir,'article',src), 1080, h, extraCss);
+    var figOut = join(outDir,'article',src);
     sec.figure.src = src;
-    console.log('  fig', figIndex, '->', src);
+    renderJobs.push(async function(){
+      await renderHtmlAsync(tpl, figOut, 1080, h, extraCss);
+      console.log('  fig', idx, '->', src);
+    });
   }
 });
 
@@ -94,8 +99,10 @@ if(article.cover){
     SUB: esc(cv.sub || ''),
     VISUAL: hero(cv.hero)
   });
-  renderHtml(cvTpl, join(outDir,'article','cover.png'), 1080, 460, extraCss);
-  console.log('  cover ->', 'article/cover.png');
+  renderJobs.push(async function(){
+    await renderHtmlAsync(cvTpl, join(outDir,'article','cover.png'), 1080, 460, extraCss);
+    console.log('  cover ->', 'article/cover.png');
+  });
   var cvSq = fill(tplCoverSq, {
     THEME: 't-' + theme, LOGO: brand.logoImg ? ('<img class="logo-img" src="' + dataUri(brand.logoImg) + '">') : esc(brand.logo || (brand.name||'A').charAt(0)),
     BRAND: esc(brand.name||''), COLUMN: esc(brand.column||''),
@@ -105,9 +112,13 @@ if(article.cover){
     VISUAL: hero(cv.hero),
     TAGS: (cv.tags || []).map(chip).join('')
   });
-  renderHtml(cvSq, join(outDir,'article','cover-square.png'), 1080, 1080, extraCss);
-  console.log('  cover-square ->', 'article/cover-square.png');
+  renderJobs.push(async function(){
+    await renderHtmlAsync(cvSq, join(outDir,'article','cover-square.png'), 1080, 1080, extraCss);
+    console.log('  cover-square ->', 'article/cover-square.png');
+  });
 }
+
+await runPool(renderJobs);
 
 // 4) article md + html
 const artMd = buildArticleMd(article);

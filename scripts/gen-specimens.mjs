@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-// scripts/gen-specimens.mjs — 用真实渲染管线生成 20 套主题 / 画面风格样张
+// scripts/gen-specimens.mjs — 对齐 theme-registry 用真实渲染管线生成全套主题 / 画面风格样张
 // 用法：node scripts/gen-specimens.mjs
 import { join, resolve } from 'node:path';
 import { renderCard } from './card-render.mjs';
 import { renderSheet } from './sheet.mjs';
 import { ROOT } from './chrome.mjs';
+import { listThemes, themeLabel } from './theme-registry.mjs';
 
 const coverCard = {
   variant: 'cover',
@@ -146,6 +147,10 @@ const themes = [
 
 const outDir = join(ROOT, 'assets', 'style-specimens');
 const items = [];
+const defined = new Set(themes.map((t) => t.theme));
+for (const reg of listThemes()) {
+  if (!defined.has(reg.name)) console.warn('  ⚠ theme-registry 中存在未配置样张的主题:', reg.name);
+}
 
 for (const t of themes) {
   const card = t.card || coverCard;
@@ -156,7 +161,7 @@ for (const t of themes) {
     page: 1,
     total: 1,
   }, out);
-  items.push({ label: t.label, abs: resolve(out) });
+  items.push({ label: t.theme + ' · ' + themeLabel(t.theme), abs: resolve(out) });
   console.log('  specimen ->', 'assets/style-specimens/sheet-' + t.theme + '.png');
 }
 

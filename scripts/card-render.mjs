@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderHtml, ROOT } from './chrome.mjs';
 import { buildCard, esc, dataUri } from './visuals.mjs';
+import { fillTemplate as fill } from './lib/html.mjs';
 
 const TPL = readFileSync(join(ROOT, 'templates/card.html'), 'utf8');
 
@@ -15,11 +16,7 @@ export function inlineAssets(html) {
     .split('{{ICON_SPRITE}}').join(sprite);
 }
 
-function fill(tpl, map) {
-  let out = tpl;
-  Object.keys(map).forEach((k) => { out = out.split('{{' + k + '}}').join(map[k]); });
-  return out;
-}
+
 
 export function renderCard(card, opts = {}, outPath) {
   const theme = opts.theme || 'dark';

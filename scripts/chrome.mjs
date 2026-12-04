@@ -1,9 +1,12 @@
 // scripts/chrome.mjs — 无头 Chrome 渲染 + 资源注入（供 render.mjs / build.mjs / preview.mjs 共用）
 import { readFileSync, writeFileSync, existsSync, rmSync, mkdirSync, mkdtempSync, accessSync, constants } from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
+import { promisify } from 'node:util';
 import { dirname, join, resolve, delimiter } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { tmpdir } from 'node:os';
+import { tmpdir, cpus } from 'node:os';
+
+const execFileAsync = promisify(execFile);
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 export const ROOT = resolve(__dirname, '..');
@@ -128,6 +131,64 @@ export function renderHtml(html, outPath, width, height, extraCss = '') {
   const detail = lastErr && lastErr.stderr ? String(lastErr.stderr).trim().slice(-800) : '';
   throw new Error('渲染失败，未生成: ' + outAbs + (detail ? '\n' + detail : '') +
     '\n提示：可设置 CHROME_BIN 指定浏览器，或设置 CHROME_FLAGS（例如 --no-sandbox --user-data-dir=/tmp/chrome-profile）。');
+}
+
+export async function renderHtmlAsync(html, outPath, width, height, extraCss = '') {
+  const bin = chromePath();
+  const outAbs = resolve(outPath);
+  mkdirSync(dirname(outAbs), { recursive: true });
+  const tmp = join(dirname(outAbs), '.render-' + process.pid + '-' + Math.random().toString(36).slice(2) + '.html');
+  writeFileSync(tmp, injectAssets(html, extraCss), 'utf8');
+
+  let lastErr = null;
+  for (let attempt = forceFallback ? 1 : 0; attempt < 2; attempt++) {
+    let profileDir = null;
+    let args = baseArgs(width, height, outAbs, tmp);
+    if (attempt === 1) {
+      profileDir = mkdtempSync(join(tmpdir(), 'wechat-mp-chrome-'));
+      args = args.concat(['--no-sandbox', '--disable-crash-reporter', '--disable-breakpad', '--user-data-dir=' + profileDir]);
+    }
+    try {
+      rmSync(outAbs, { force: true });
+      await execFileAsync(bin, args, { maxBuffer: 10 * 1024 * 1024 });
+      if (existsSync(outAbs)) {
+        rmSync(tmp, { force: true });
+        return outAbs;
+      }
+    } catch (e) {
+      lastErr = e;
+      if (attempt === 0) forceFallback = true;
+      if (existsSync(outAbs)) {
+        rmSync(tmp, { force: true });
+        return outAbs;
+      }
+      if (e && e.stderr) {
+        const tail = String(e.stderr).trim().split('\n').slice(-2).join(' | ');
+        if (tail) process.stderr.write('[chrome] ' + tail + '\n');
+      }
+    } finally {
+      if (profileDir) { try { rmSync(profileDir, { recursive: true, force: true }); } catch {} }
+    }
+  }
+  rmSync(tmp, { force: true });
+  const detail = lastErr && lastErr.stderr ? String(lastErr.stderr).trim().slice(-800) : '';
+  throw new Error('渲染失败，未生成: ' + outAbs + (detail ? '\n' + detail : '') +
+    '\n提示：可设置 CHROME_BIN 指定浏览器，或设置 CHROME_FLAGS（例如 --no-sandbox --user-data-dir=/tmp/chrome-profile）。');
+}
+
+export async function runPool(tasks, concurrency) {
+  const envLimit = Number(process.env.CHROME_CONCURRENCY);
+  const limit = Math.max(1, concurrency || (Number.isFinite(envLimit) && envLimit > 0 ? envLimit : Math.min(4, cpus().length || 2)));
+  const results = new Array(tasks.length);
+  let cursor = 0;
+  async function worker() {
+    while (cursor < tasks.length) {
+      const i = cursor++;
+      results[i] = await tasks[i]();
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(limit, tasks.length) }, worker));
+  return results;
 }
 
 export function renderFile(inPath, outPath, width, height, extraCss = '') {

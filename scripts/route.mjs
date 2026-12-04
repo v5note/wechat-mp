@@ -2,8 +2,11 @@
 // scripts/route.mjs — 智能路由：输入主题，输出推荐体裁 / 主题 / 卡片骨架 / 文章骨架 / 视频形式
 // 规则来源：references/style-catalog.md 第 5 节
 // 用法：node scripts/route.mjs --topic "一款开源的后端框架" [--json]
+import { parseArgs } from 'node:util';
 
 const RULES = [
+  { key: 'handbook', test: /设计规范|图鉴|design-?md|设计手册|色卡|规范手册/i,
+    genre: '设计规范图鉴', themes: ['handbook', 'cream'], article: '项目推荐', video: '图文轮播' },
   { key: 'promo', test: /新品|宣传|海报|预售|上新|开售|卖点|广告图|主视觉/i,
     genre: '产品宣传', themes: ['promo', 'ocean'], article: '产品宣发', video: '口播干货' },
   { key: 'phone', test: /手机|移动端|小程序|聊天|对话|ios|android/i,
@@ -35,6 +38,7 @@ const RULES = [
 ];
 
 const CARD_BONES = {
+  '设计规范图鉴': ['handbook', 'handbook', 'handbook', 'compare', 'ending'],
   '产品宣传': ['promo', 'point', 'bento', 'compare', 'ending'],
   '移动端体验': ['phone', 'point', 'bento', 'compare', 'ending'],
   '桌面端体验': ['desktop', 'point', 'bento', 'diagram', 'ending'],
@@ -87,15 +91,16 @@ export function route(topic, opts = {}) {
   };
 }
 
-function parse() {
-  const a = process.argv.slice(2); const v = {};
-  for (let i = 0; i < a.length; i++) { if (a[i].startsWith('--')) { const k = a[i].slice(2); v[k] = (a[i + 1] && !a[i + 1].startsWith('--')) ? a[++i] : true; } }
-  return v;
-}
-
 const isMain = process.argv[1] && process.argv[1].endsWith('route.mjs');
 if (isMain) {
-  const v = parse();
+  const { values: v } = parseArgs({
+    options: {
+      topic: { type: 'string' },
+      json: { type: 'boolean', default: false },
+      theme: { type: 'string' },
+      genre: { type: 'string' },
+    },
+  });
   if (!v.topic) { console.error('用法：node scripts/route.mjs --topic "主题" [--json] [--theme forest]'); process.exit(1); }
   const r = route(v.topic, { theme: v.theme, genre: v.genre });
   if (v.json) console.log(JSON.stringify(r, null, 2));

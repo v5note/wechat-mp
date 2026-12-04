@@ -3,6 +3,7 @@
 // 主题名单与样张来自 scripts/theme-registry.mjs（读 assets/tokens.css + style-specimens）
 // 用法：node scripts/directions-plan.mjs --topic "Atlas 开源架构图" --project Atlas --out directions.json
 import { writeFileSync } from 'node:fs';
+import { parseArgs } from 'node:util';
 import { listThemes, themeLabel, requireTheme } from './theme-registry.mjs';
 
 const ICONS = ['layers', 'branch', 'grid', 'play'];
@@ -104,18 +105,23 @@ export function planDirections(opts = {}) {
   };
 }
 
-function parseArgs() {
-  const a = process.argv.slice(2);
-  const v = {};
-  for (let i = 0; i < a.length; i++) {
-    if (a[i].startsWith('--')) { v[a[i].slice(2)] = a[++i]; }
-  }
-  return v;
-}
-
 const isMain = process.argv[1] && process.argv[1].endsWith('directions-plan.mjs');
 if (isMain) {
-  const args = parseArgs();
+  const { values: args } = parseArgs({
+    options: {
+      topic: { type: 'string' },
+      project: { type: 'string' },
+      brand: { type: 'string' },
+      logo: { type: 'string' },
+      column: { type: 'string' },
+      site: { type: 'string' },
+      title: { type: 'string' },
+      sub: { type: 'string' },
+      points: { type: 'string' },
+      themes: { type: 'string' },
+      out: { type: 'string', default: 'directions.json' },
+    },
+  });
   if (!args.topic) { console.error('用法：node scripts/directions-plan.mjs --topic "主题" [--project 名称] [--title "第一行,第二行"] [--points "点1,点2,点3,点4"] [--themes "dark,light,magazine"] [--out directions.json]'); process.exit(1); }
   const cfg = planDirections(args);
   const out = args.out || 'directions.json';

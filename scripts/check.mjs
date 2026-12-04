@@ -8,6 +8,7 @@ import { ROOT, CARD_VARIANTS } from './visuals.mjs';
 import { checkQr } from './qr-check.mjs';
 import { themeOf, comparePair } from './palette.mjs';
 import { MP_SAFE_TAGS, MP_DROP_ATTRS } from './article-tokens.mjs';
+import { pngSize } from './lib/png.mjs';
 
 // 微信编辑器只保留白名单标签；h1/h2/figure/figcaption/hr/table/blockquote 会被剥离或改写
 const MP_FORBIDDEN_TAGS = ['h1', 'h2', 'h3', 'h4', 'figure', 'figcaption', 'hr', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'blockquote', 'div', 'ul', 'ol', 'li'];
@@ -15,13 +16,7 @@ const MP_PAGE_SHELL = [/<!doctype/i, /<html[\s>]/i, /<head[\s>]/i, /<body[\s>]/i
 
 const MAX_BYTES = 2 * 1024 * 1024;
 
-function pngSize(p) {
-  const b = readFileSync(p);
-  if (b.length > 24 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) {
-    return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
-  }
-  return null;
-}
+
 
 function files(dir, re) {
   if (!existsSync(dir)) return [];

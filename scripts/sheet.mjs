@@ -1,14 +1,8 @@
 // scripts/sheet.mjs — 把多张图拼成一张带标签的对照图（纯 HTML + Chrome，无额外依赖）
-import { readFileSync } from 'node:fs';
 import { relative, dirname } from 'node:path';
 import { renderHtml } from './chrome.mjs';
 import { esc } from './visuals.mjs';
-
-function pngSize(p) {
-  const b = readFileSync(p);
-  if (b.length > 24 && b[0] === 0x89 && b[1] === 0x50) return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
-  return null;
-}
+import { pngSize } from './lib/png.mjs';
 
 export function renderSheet(items, outPath, opts = {}) {
   const cols = opts.cols || 3;

@@ -1,0 +1,13 @@
+{
+  "name": "wechat-mp",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "check:demo": "node scripts/check.mjs examples/demo/v1-dark examples/demo/v2-light",
+    "check:pair": "node scripts/validate-pair.mjs --all"
+  }
+}

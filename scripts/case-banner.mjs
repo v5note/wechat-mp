@@ -3,6 +3,7 @@
 // 用法：node scripts/case-banner.mjs [--out assets/case-banner.png]
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { parseArgs } from 'node:util';
 import { renderHtml, ROOT } from './chrome.mjs';
 
 const CASES = [
@@ -26,7 +27,6 @@ export function buildCaseBanner(outPath) {
 
 const isMain = process.argv[1] && process.argv[1].endsWith('case-banner.mjs');
 if (isMain) {
-  const i = process.argv.indexOf('--out');
-  const out = i >= 0 ? process.argv[i + 1] : join(ROOT, 'assets/case-banner.png');
-  console.log('rendered:', buildCaseBanner(out));
+  const { values } = parseArgs({ options: { out: { type: 'string', default: join(ROOT, 'assets/case-banner.png') } } });
+  console.log('rendered:', buildCaseBanner(values.out));
 }

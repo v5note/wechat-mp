@@ -3,18 +3,10 @@
 // 用法：node scripts/directions.mjs --config examples/demo/directions.json --out examples/demo/directions
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { parseArgs } from 'node:util';
 import { renderCard } from './card-render.mjs';
 import { renderSheet } from './sheet.mjs';
 import { planDirections } from './directions-plan.mjs';
-
-function parseArgs() {
-  const a = process.argv.slice(2);
-  const v = { out: 'design-demos' };
-  for (let i = 0; i < a.length; i++) {
-    if (a[i].startsWith('--')) v[a[i].slice(2)] = a[++i];
-  }
-  return v;
-}
 
 export function buildDirections(configPath, outDir) {
   const cfg = JSON.parse(readFileSync(configPath, 'utf8'));
@@ -65,7 +57,22 @@ export function buildDirections(configPath, outDir) {
 
 const isMain = process.argv[1] && process.argv[1].endsWith('directions.mjs');
 if (isMain) {
-  const args = parseArgs();
+  const { values: args } = parseArgs({
+    options: {
+      config: { type: 'string' },
+      out: { type: 'string', default: 'design-demos' },
+      topic: { type: 'string' },
+      project: { type: 'string' },
+      brand: { type: 'string' },
+      logo: { type: 'string' },
+      column: { type: 'string' },
+      site: { type: 'string' },
+      title: { type: 'string' },
+      sub: { type: 'string' },
+      points: { type: 'string' },
+      themes: { type: 'string' },
+    },
+  });
   if (args.topic) {
     // 半自动模式：主题 -> 3 套候选配置 -> 直接渲染
     const outDir = resolve(args.out || 'design-demos');

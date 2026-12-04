@@ -1,16 +1,12 @@
 #!/usr/bin/env node
 // scripts/preview.mjs — 自动生成示例总览图（卡片墙 / 封面+配图）
 // 用法：node scripts/preview.mjs [--demo examples/demo]
-import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { readdirSync, existsSync } from 'node:fs';
 import { join, resolve, relative } from 'node:path';
+import { parseArgs } from 'node:util';
 import { renderHtml } from './chrome.mjs';
 import { esc } from './visuals.mjs';
-
-function pngSize(p) {
-  const b = readFileSync(p);
-  if (b.length > 24 && b[0] === 0x89 && b[1] === 0x50) return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
-  return null;
-}
+import { pngSize } from './lib/png.mjs';
 function files(dir, re) {
   if (!existsSync(dir)) return [];
   return readdirSync(dir).filter((f) => re.test(f)).sort();
@@ -92,8 +88,6 @@ export function buildDemoOverviews(demoDir) {
 
 const isMain = process.argv[1] && process.argv[1].endsWith('preview.mjs');
 if (isMain) {
-  const argv = process.argv.slice(2);
-  const i = argv.indexOf('--demo');
-  const demo = i >= 0 ? argv[i + 1] : 'examples/demo';
-  buildDemoOverviews(demo);
+  const { values } = parseArgs({ options: { demo: { type: 'string', default: 'examples/demo' } } });
+  buildDemoOverviews(values.demo);
 }
