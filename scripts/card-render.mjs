@@ -2,12 +2,11 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderHtml, ROOT } from './chrome.mjs';
-import { buildCard, esc } from './visuals.mjs';
+import { buildCard, esc, dataUri } from './visuals.mjs';
 
 const TPL = readFileSync(join(ROOT, 'templates/card.html'), 'utf8');
 
-// 单卡渲染时同样需要注入 tokens.css 与图标 sprite；
-// chrome.mjs 的 injectAssets 只认模板里的 {{BASE_CSS}} / {{ICON_SPRITE}} 占位符。
+// 单卡渲染时保留对外导出，供外部显式内联静态资源；renderCard 交由 chrome.mjs 统一注入以支持 extraCss。
 export function inlineAssets(html) {
   const tokens = readFileSync(join(ROOT, 'assets/tokens.css'), 'utf8');
   const sprite = readFileSync(join(ROOT, 'assets/icons.svg'), 'utf8');
@@ -26,9 +25,12 @@ export function renderCard(card, opts = {}, outPath) {
   const theme = opts.theme || 'dark';
   const brand = opts.brand || {};
   const badge = card.badge ? '<span class="badge' + (card.badgeGhost ? ' ghost' : '') + '">' + esc(card.badge) + '</span>' : '';
+  const logo = brand.logoImg
+    ? '<img class="logo-img" src="' + dataUri(brand.logoImg) + '">'
+    : esc(brand.logo || (brand.name || 'A').charAt(0));
   const html = fill(TPL, {
     THEME: 't-' + theme,
-    LOGO: esc(brand.logo || (brand.name || 'A').charAt(0)),
+    LOGO: logo,
     BRAND: esc(brand.name || ''),
     COLUMN: esc(brand.column || ''),
     BADGE: badge,
@@ -40,5 +42,5 @@ export function renderCard(card, opts = {}, outPath) {
   if (opts.accent) {
     extraCss = '.t-' + theme + '{--accent:' + opts.accent + ';--accent-2:' + (opts.accent2 || opts.accent) + '}';
   }
-  return renderHtml(inlineAssets(html), outPath, 1080, 1440, extraCss);
+  return renderHtml(html, outPath, 1080, 1440, extraCss);
 }

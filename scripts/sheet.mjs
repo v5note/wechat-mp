@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { relative, dirname } from 'node:path';
 import { renderHtml } from './chrome.mjs';
+import { esc } from './visuals.mjs';
 
 function pngSize(p) {
   const b = readFileSync(p);
@@ -34,7 +35,7 @@ export function renderSheet(items, outPath, opts = {}) {
       const s = pngSize(it.abs);
       const src = relative(dirname(outPath), it.abs).split('\\').join('/');
       const label = it.label + (s ? '  (' + s.w + ' × ' + s.h + ')' : '');
-      return '<div class="cell"><div class="lbl">' + label + '</div><img src="' + src + '"></div>';
+      return '<div class="cell"><div class="lbl">' + esc(label) + '</div><img src="' + esc(src) + '"></div>';
     }).join('');
     return '<div class="row">' + cells + '</div>';
   }).join('');

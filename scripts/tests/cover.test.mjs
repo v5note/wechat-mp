@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { buildCard } from '../visuals.mjs';
 import { checkVersion } from '../check.mjs';
 
@@ -15,6 +17,21 @@ test('cover headline scales down with the longest line', () => {
   assert.match(small, /class="headline hook3"/);
   // 封面标题比内页标题大（内页 headline.sm 为 76px，hook3 起为 92px）
   assert.ok(!/headline sm/.test(mid));
+});
+
+test('cover with layout emits balanced div tags and accepts string title', () => {
+  const html = buildCard({
+    variant: 'cover',
+    layout: 'tool-brief',
+    title: '单行字符串标题',
+    note: '附注',
+    pills: [{ t: '零配置', d: '开箱即用' }],
+    tags: ['A', 'B'],
+  });
+  const opens = (html.match(/<div\b/g) || []).length;
+  const closes = (html.match(/<\/div>/g) || []).length;
+  assert.equal(opens, closes, 'div open/close count mismatch');
+  assert.match(html, /单行字符串标题/);
 });
 
 test('cover renders first-screen preview thumbs instead of sentences', () => {
@@ -33,7 +50,18 @@ test('ending card can carry a next-episode strip', () => {
 test('check flags an over-long cover headline', () => {
   const spec = JSON.parse(readFileSync('examples/demo/v1-dark.spec.json', 'utf8'));
   assert.equal(spec.cards[0].variant, 'cover');
-  // 用默认 demo 的 spec 断言当前封面合规
-  const r = checkVersion('examples/demo/v1-dark');
-  assert.equal(r.errs.length, 0, r.errs.join('; '));
+  const okRes = checkVersion('examples/demo/v1-dark');
+  assert.equal(okRes.errs.length, 0, okRes.errs.join('; '));
+
+  const tmp = mkdtempSync(join(tmpdir(), 'wechat-mp-cover-'));
+  try {
+    const badSpec = structuredClone(spec);
+    badSpec.cards[0].title = ['这是一行明显超过十三个字的超长封面标题'];
+    const badSpecPath = join(tmp, 'bad.spec.json');
+    writeFileSync(badSpecPath, JSON.stringify(badSpec), 'utf8');
+    const badRes = checkVersion('examples/demo/v1-dark', badSpecPath);
+    assert.ok(badRes.errs.some((m) => m.includes('封面标题单行超过 13 字')), badRes.errs.join('; '));
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
 });

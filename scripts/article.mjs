@@ -10,7 +10,14 @@
 
 import { ARTICLE as S } from './article-tokens.mjs';
 
-function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function esc(s){
+  return String(s==null?'':s)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;')
+    .replace(/'/g,'&#39;');
+}
 function para(txt, style){ return '<p style="' + style + '">' + txt + '</p>'; }
 
 // 图片位统一写法：p>img + p 图注（figure/figcaption 编辑器不保留）
@@ -37,16 +44,18 @@ export function buildArticleFragment(a){
     if(sec.quote){ h += para(esc(sec.quote), S.quote); }
     if(sec.figure){ h += figHtml(sec.figure.src, sec.figure.cap, sec.figure.cap); }
     if(sec.table){
-      // 表格会被编辑器清掉，只留文字：表头当小标题，每行拼成「列名：值」分条
+      // 表格会被编辑器清掉，只留文字：按行分组，首列作行标题，其余列拼成「列名：值」分条，保持同行对应关系
       var head = sec.table.head || [];
       var rows = sec.table.rows || [];
-      head.forEach(function(x, ci){
-        h += para(esc(x), S.th);
-        rows.forEach(function(r){
-          var label = head.length > 1 ? esc(head[ci]) : '';
-          var val = esc(r[ci]);
-          h += para('· ' + (label ? label + '：' + val : val), ci === 0 ? S.td : S.tdc);
-        });
+      rows.forEach(function(r){
+        if(!Array.isArray(r) || !r.length) return;
+        var rowTitle = head[0] ? (esc(head[0]) + '：' + esc(r[0])) : esc(r[0]);
+        h += para(rowTitle, S.th);
+        for(var ci = 1; ci < Math.max(head.length, r.length); ci++){
+          if(r[ci] == null || r[ci] === '') continue;
+          var label = head[ci] ? esc(head[ci]) + '：' : '';
+          h += para('· ' + label + esc(r[ci]), ci === 1 ? S.td : S.tdc);
+        }
       });
     }
     if(sec.list && sec.list.length){
@@ -69,9 +78,11 @@ export function buildArticleHtml(a){
 // 这是 Windows / 没有富文本编辑器的环境下唯一可靠的方式（记事本复制出去的是纯文本，粘过去就是源码）。
 export function buildArticleImport(a){
   var frag = buildArticleFragment(a);
-  var js = "<script>function cp(){var n=document.getElementById('wx');var r=document.createRange();" +
-    "r.selectNodeContents(n);var s=window.getSelection();s.removeAllRanges();s.addRange(r);" +
-    "document.execCommand('copy');s.removeAllRanges();document.getElementById('msg').textContent='已复制，去公众号编辑器 Cmd/Ctrl+V';}</script>";
+  var js = "<script>async function cp(){var n=document.getElementById('wx');var m=document.getElementById('msg');" +
+    "try{if(navigator.clipboard&&window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([n.innerHTML],{type:'text/html'}),'text/plain':new Blob([n.innerText],{type:'text/plain'})})]);m.textContent='已复制，去公众号编辑器 Cmd/Ctrl+V';return;}}catch(e){}" +
+    "var r=document.createRange();r.selectNodeContents(n);var s=window.getSelection();s.removeAllRanges();s.addRange(r);" +
+    "var ok=false;try{ok=document.execCommand('copy');}catch(e){}s.removeAllRanges();" +
+    "m.textContent=ok?'已复制，去公众号编辑器 Cmd/Ctrl+V':'复制失败，请手动 Ctrl+A / Cmd+A 全选复制';}</script>";
   return '<!doctype html><html lang="zh"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<title>' + esc(a.title) + ' · 复制全文</title>' +
@@ -112,7 +123,11 @@ export function buildArticleMd(a){
     if(sec.table){
       var head = sec.table.head || [];
       var rows = sec.table.rows || [];
-      head.forEach(function(x, ci){ rows.forEach(function(r){ m.push('- **' + x + '**：' + r[ci]); }); });
+      rows.forEach(function(r){
+        if(!Array.isArray(r) || !r.length) return;
+        var parts = r.map(function(cell, ci){ return (head[ci] ? '**' + head[ci] + '**：' : '') + cell; });
+        m.push('- ' + parts.join(' ｜ '));
+      });
       m.push('');
     }
     if(sec.list && sec.list.length){ sec.list.forEach(function(t){ m.push('- ' + t); }); m.push(''); }

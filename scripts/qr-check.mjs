@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { buildCard, qrTestHooks } from './visuals.mjs';
 import { qrMatrix } from './qr.mjs';
 
@@ -10,12 +10,10 @@ export function checkQr(dir, specPath) {
   qrTestHooks.onRender = (url) => { holes.push(url); return url; };
   const cards = spec.cards || [];
   const endings = cards.filter((c) => c.variant === 'ending' || c.variant === 'promo');
-  let rendered = 0;
   try {
     cards.forEach((c) => {
       const html = buildCard(c);
       if (/qr placeholder/.test(html)) warns.push((c.variant || 'card') + ' 仍是二维码占位，建议改成真实 URL');
-      rendered++;
     });
   } finally { qrTestHooks.onRender = () => null; }
   // 1) 声明了 qr 的结束卡/宣传卡，二维码目标必须是合法 http(s) 地址且能生成

@@ -27,11 +27,12 @@ export function themeTable() {
     if (table[name]) continue;
     const bg = (m[2].match(/--bg1:\s*(#[0-9a-fA-F]{3,6})/) || [])[1];
     const text = (m[2].match(/--text:\s*(#[0-9a-fA-F]{3,6})/) || [])[1];
+    const accent = (m[2].match(/--accent:\s*(#[0-9a-fA-F]{3,6})/) || [])[1];
     const lbg = bg ? relLum(bg) : null;
     const ltx = text ? relLum(text) : null;
     let theme = null;
     if (lbg != null && ltx != null) theme = lbg >= 0.5 && ltx < 0.4 ? 'light' : (lbg < 0.5 && ltx > 0.5 ? 'dark' : null);
-    table[name] = { theme, bg, text, luma: lbg };
+    table[name] = { theme, bg, text, accent, luma: lbg };
   }
   _cache = table;
   return table;
@@ -105,7 +106,6 @@ export function comparePair(specs) {
       errs.push('两版同属一个配色族（强调色相差 ' + Math.round(gap) + '°）：' + a.theme + ' / ' + b.theme);
     }
     // 契约口径（SKILL.md）：卡片顺序、主视觉类型或文体至少一处不同；只换配色/语气不算两版
-    const heroTypes = (s) => (s.cards || []).filter((c) => c.variant !== 'ending').map((c) => ((c.hero || {}).type || c.variant)).join('>');
     const differs = [
       a.seq !== b.seq ? '卡片序列' : null,
       a.hero !== b.hero ? '主视觉类型' : null,

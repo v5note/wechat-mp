@@ -5,6 +5,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderHtml, ROOT } from './chrome.mjs';
+import { esc } from './visuals.mjs';
 
 const LIST = join(ROOT, 'references/style-cases/cases.json');
 
@@ -50,8 +51,8 @@ export function buildIndexMd(list) {
 }
 
 export function buildOverviewPng(list, out) {
-  const cards = list.styles.slice(0, 4).map((s) => '<div class="card"><div class="b">' + s.accounts + '</div><div class="t">' + s.name + '</div><div class="d">' + s.look + '</div><div class="k">' + list.cases.filter((c) => c.style === s.id).length + ' 篇</div></div>').join('');
-  const bar = list.styles.map((s) => '<span>' + s.name + ' · ' + list.cases.filter((c) => c.style === s.id).length + '</span>').join('');
+  const cards = list.styles.slice(0, 4).map((s) => '<div class="card"><div class="b">' + esc(s.accounts) + '</div><div class="t">' + esc(s.name) + '</div><div class="d">' + esc(s.look) + '</div><div class="k">' + list.cases.filter((c) => c.style === s.id).length + ' 篇</div></div>').join('');
+  const bar = list.styles.map((s) => '<span>' + esc(s.name) + ' · ' + list.cases.filter((c) => c.style === s.id).length + '</span>').join('');
   const html = '<!doctype html><html><head><meta charset="utf-8"><style>'
     + 'body{margin:0;background:#0E1116;color:#E8EAF0;font-family:-apple-system,"PingFang SC",sans-serif}'
     + '.wrap{padding:56px 64px}'
@@ -71,7 +72,7 @@ export function buildOverviewPng(list, out) {
     + '<p class="sub">工具速评 · 深色技术 · 手绘标注 · 彩色格 · 叠层宣言 · 样张拼贴 · 单图知识海报 · 红系拼贴 · 设计规范图鉴<br>从公众号图片消息（小绿书）的真实首图归纳，按结构归类，不按配色归类。</p>'
     + '<div class="grid">' + cards + '</div>'
     + '<div class="bar">' + bar + '</div>'
-    + '<div class="foot">仅归纳版面结构，不复制原图与内容 · 采集于 ' + list.meta.collected + '</div>'
+    + '<div class="foot">仅归纳版面结构，不复制原图与内容 · 采集于 ' + esc(list.meta.collected) + '</div>'
     + '</div></body></html>';
   return renderHtml(html, out, 1600, 640);
 }

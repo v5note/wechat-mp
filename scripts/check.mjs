@@ -88,7 +88,7 @@ export function checkVersion(dir, specPath) {
   let mdH2 = [];
 
   if (md) {
-    if (/undefined/.test(md)) fail('article.md 含 undefined 图片引用');
+    if (/!\[[^\]]*\]\(\s*undefined\s*\)/.test(md)) fail('article.md 含 undefined 图片引用');
     const cjk = (md.match(/[\u4e00-\u9fff]/g) || []).length;
     if (cjk < 800) fail('article.md 正文 ' + cjk + ' 字，少于 800'); else ok('正文 ' + cjk + ' 字（≥800）');
 
@@ -131,14 +131,14 @@ export function checkVersion(dir, specPath) {
     if (/<script/i.test(html)) fail('article.html 含 <script>（微信会剥离）');
     if (/<style/i.test(html)) fail('article.html 含 <style>（应全部内联）');
     if (/rel=["']stylesheet/i.test(html)) fail('article.html 引用外部样式');
-    const srcs = [...html.matchAll(/<img[^>]*src="([^"]*)"/g)].map((m) => m[1]);
+    const srcs = [...html.matchAll(/<img[^>]*src=["']([^"']*)["']/g)].map((m) => m[1]);
     if (srcs.some((s) => !s.trim())) fail('article.html 存在空 src 图片');
     let htmlFigCount = 0;
     for (const s of srcs) {
       if (!s) continue;
       if (/^https?:/.test(s)) continue;
       if (!existsSync(join(articleDir, s))) fail('article.html 图片不存在: ' + s);
-      if (!/cover/.test(s)) htmlFigCount++;
+      if (!/(^|\/)cover(-square)?\.png$/i.test(s)) htmlFigCount++;
     }
     if (htmlFigCount !== figNums.length) fail('article.html 配图 ' + htmlFigCount + ' 张，与配图文件 ' + figNums.length + ' 张不一致');
     // 图注：新写法是「<p …>图N：…」，兼容旧产物的 <figcaption>
@@ -336,11 +336,13 @@ if (isMain) {
     const sib = existsSync(abs + '.spec.json') ? abs + '.spec.json' : (existsSync(join(dirname(abs), 'spec.json')) ? join(dirname(abs), 'spec.json') : null);
     if (sib) siblings.push({ dir: d, spec: JSON.parse(readFileSync(sib, 'utf8')) });
   }
-  const pairs = [];
-  for (let i = 0; i + 1 < siblings.length; i += 2) {
-    if (dirname(resolve(siblings[i].dir)) === dirname(resolve(siblings[i + 1].dir))) pairs.push([siblings[i].spec, siblings[i + 1].spec]);
+  const byParent = new Map();
+  for (const s of siblings) {
+    const p = dirname(resolve(s.dir));
+    if (!byParent.has(p)) byParent.set(p, []);
+    byParent.get(p).push(s.spec);
   }
-  if (siblings.length === 2 && !pairs.length) pairs.push([siblings[0].spec, siblings[1].spec]);
+  const pairs = [...byParent.values()].filter((group) => group.length >= 2);
   for (const pair of pairs) {
     const r = comparePair(pair);
     console.log('\n=== 两版配色校验 ===');

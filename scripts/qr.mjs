@@ -2311,13 +2311,22 @@ export function qrMatrix(text, opts = {}) {
   return { size, modules, version: (size - 17) / 4, level };
 }
 
+function escXmlText(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 // qrSvg(text, opts) → 可直接嵌入卡片的 SVG 字符串
 // opts: level / quiet（默认 4）/ fg（默认纯黑）/ logoText（中心挖白块并放一个字）
 export function qrSvg(text, opts = {}) {
   const { size, modules } = qrMatrix(text, opts);
   const quiet = opts.quiet == null ? 4 : opts.quiet;
   const dim = size + quiet * 2;
-  const fg = opts.fg || '#000000';
+  const fg = /^#[0-9a-fA-F]{3,8}$/.test(String(opts.fg || '')) ? opts.fg : '#000000';
   const rects = [];
   // 合并成横向连续段：1 个 rect = 1 段连续黑块，元素更少、渲染更稳
   for (let r = 0; r < size; r++) {
@@ -2337,9 +2346,9 @@ export function qrSvg(text, opts = {}) {
     const fs = Math.round(box * 0.62);
     logo = '<rect x="' + (x0 - 1) + '" y="' + (y0 - 1) + '" width="' + (box + 2) + '" height="' + (box + 2) + '" rx="' + Math.round(box * 0.18) + '" fill="#ffffff"/>' +
       '<text x="' + (x0 + box / 2) + '" y="' + (y0 + box / 2 + fs * 0.36) + '" text-anchor="middle" font-size="' + fs + '" font-weight="800" fill="' + fg + '" font-family="PingFang SC, sans-serif">' +
-      String(opts.logoText).slice(0, 1) + '</text>';
+      escXmlText(String(opts.logoText).slice(0, 1)) + '</text>';
   }
   return '<svg class="qrsvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + dim + ' ' + dim + '" shape-rendering="crispEdges" role="img" aria-label="二维码：' +
-    String(text).replace(/"/g, '&quot;') + '">' +
+    escXmlText(text) + '">' +
     '<rect width="' + dim + '" height="' + dim + '" fill="#ffffff"/><g fill="' + fg + '">' + rects.join('') + '</g>' + logo + '</svg>';
 }

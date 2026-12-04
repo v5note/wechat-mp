@@ -5,8 +5,8 @@
 //   node scripts/video-render.mjs --spec <spec.json> --out <版本目录>
 //   node scripts/video-render.mjs --spec <spec.json> --out <版本目录> --no-tts
 // 产出：video/video.mp4、video/字幕.ass、video/渲染说明.md
-import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync, readdirSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync, readdirSync, statSync, accessSync, constants } from 'node:fs';
+import { join, resolve, relative, delimiter } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { parseArgs } from 'node:util';
 import { ROOT } from './chrome.mjs';
@@ -32,7 +32,17 @@ function sh(cmd, args) {
   return execFileSync(cmd, args, { encoding: 'buffer', maxBuffer: 1 << 30, stdio: ['ignore', 'pipe', 'pipe'] }).toString();
 }
 function has(bin) {
-  try { execFileSync('bash', ['-lc', 'command -v ' + bin], { stdio: 'ignore' }); return true; } catch { return false; }
+  const dirs = String(process.env.PATH || '').split(delimiter).filter(Boolean);
+  const exts = process.platform === 'win32' ? ['', '.exe', '.cmd', '.bat'] : [''];
+  for (const d of dirs) {
+    for (const ext of exts) {
+      try {
+        accessSync(join(d, bin + ext), process.platform === 'win32' ? constants.F_OK : constants.X_OK);
+        return true;
+      } catch { /* keep looking */ }
+    }
+  }
+  return false;
 }
 function mediaDuration(file) {
   try {
@@ -52,13 +62,18 @@ function resolveAsset(shot, ctx) {
   const card = a.match(/^卡片\s*(\d+)$/);
   if (card) return join(ctx.cards, 'card-' + pad2(card[1]) + '.png');
   if (a === '结尾卡') {
-    const files = readdirSync(ctx.cards).filter((f) => /^card-\d+\.png$/.test(f)).sort();
-    return join(ctx.cards, files[files.length - 1]);
+    if (existsSync(ctx.cards)) {
+      const files = readdirSync(ctx.cards).filter((f) => /^card-\d+\.png$/.test(f)).sort();
+      if (files.length) return join(ctx.cards, files[files.length - 1]);
+    }
+    return ctx.cover;
   }
   if (a === '封面同款' || a === '封面') return ctx.cover;
   const fig = a.match(/^图\s*(\d+)$/);
   if (fig) return join(ctx.figs, 'fig' + fig[1] + '.png');
-  if (existsSync(join(ROOT, a))) return join(ROOT, a);
+  const candidate = resolve(ROOT, a);
+  const rel = relative(ROOT, candidate);
+  if (a && rel && !rel.startsWith('..') && existsSync(candidate)) return candidate;
   return ctx.cover;
 }
 
@@ -182,7 +197,8 @@ function main() {
 
   const mp4 = join(vdir, 'video.mp4');
   const subPath = assPath.split('\\').join('/').split(':').join('\\:').split("'").join("\\'");
-  const vf = "subtitles='" + subPath + "':fontsdir=/System/Library/Fonts";
+  const fontsDir = process.platform === 'darwin' && existsSync('/System/Library/Fonts') ? ':fontsdir=/System/Library/Fonts' : '';
+  const vf = "subtitles='" + subPath + "'" + fontsDir;
   const args = ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', listFile];
   if (audioPath) args.push('-i', audioPath);
   else args.push('-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo');
@@ -190,7 +206,7 @@ function main() {
     '-r', '30', '-c:a', 'aac', '-b:a', '128k', '-t', cursor.toFixed(2), '-movflags', '+faststart', mp4);
   sh('ffmpeg', args);
 
-  const size = (readFileSync(mp4).length / 1024 / 1024).toFixed(1);
+  const size = (statSync(mp4).size / 1024 / 1024).toFixed(1);
   const info = {
     duration: Math.round(cursor * 10) / 10,
     size: size,

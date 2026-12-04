@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { renderHtml, ROOT } from './chrome.mjs';
-import { buildCard, hero, esc, hl, chip, dataUri } from './visuals.mjs';
+import { buildCard, hero, esc, hl, chip, dataUri, setAssetBaseDir } from './visuals.mjs';
 import { buildArticleHtml, buildArticlePreview, buildArticleImport, buildArticleMd } from './article.mjs';
 import { checkVersion } from './check.mjs';
 import { buildDemoOverviews } from './preview.mjs';
@@ -21,7 +21,9 @@ const { values } = parseArgs({ options: {
 } });
 if (!values.spec || !values.out) { console.error('用法: node scripts/build.mjs --spec <spec.json> --out <dir>'); process.exit(1); }
 
-const spec = JSON.parse(readFileSync(values.spec, 'utf8'));
+const specPathAbs = resolve(values.spec);
+const spec = JSON.parse(readFileSync(specPathAbs, 'utf8'));
+setAssetBaseDir(dirname(specPathAbs));
 const outDir = resolve(values.out);
 const theme = spec.theme || 'dark';
 const brand = spec.brand || {};
@@ -101,7 +103,7 @@ if(article.cover){
     TITLE: (cv.title||[]).map(function(l){ return hl(l, cv.accent); }).join('<br>'),
     SUB: esc(cv.sub || ''),
     VISUAL: hero(cv.hero),
-    TAGS: (cv.tags||['★ 17.6k Star','MIT 开源']).map(chip).join('')
+    TAGS: (cv.tags || []).map(chip).join('')
   });
   renderHtml(cvSq, join(outDir,'article','cover-square.png'), 1080, 1080, extraCss);
   console.log('  cover-square ->', 'article/cover-square.png');
@@ -183,7 +185,7 @@ if(spec.video){
 
 // 5) 文案.md
 var L = [];
-L.push('# ' + esc(spec.name || spec.slug || '公众号样例') + ' · 文案');
+L.push('# ' + (spec.name || spec.slug || '公众号样例') + ' · 文案');
 L.push('');
 L.push('> 版本主题：' + theme + '　强调色：' + (spec.accent||'') + '　生成工具：wechat-mp skill');
 L.push('');

@@ -2,8 +2,9 @@
 // scripts/preview.mjs — 自动生成示例总览图（卡片墙 / 封面+配图）
 // 用法：node scripts/preview.mjs [--demo examples/demo]
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { join, resolve, relative, dirname } from 'node:path';
+import { join, resolve, relative } from 'node:path';
 import { renderHtml } from './chrome.mjs';
+import { esc } from './visuals.mjs';
 
 function pngSize(p) {
   const b = readFileSync(p);
@@ -21,7 +22,7 @@ function sheetHtml(demoDir, rows, cellW, gapX, pad) {
     const cells = row.cells.map((c) => {
       const s = pngSize(c.abs);
       const label = c.label + (s ? ' (' + s.w + ', ' + s.h + ')' : '');
-      return '<div class="cell"><div class="lbl">' + label + '</div><img src="' + rel(demoDir, c.abs) + '"></div>';
+      return '<div class="cell"><div class="lbl">' + esc(label) + '</div><img src="' + esc(rel(demoDir, c.abs)) + '"></div>';
     }).join('');
     return '<div class="row">' + cells + '</div>';
   }).join('');

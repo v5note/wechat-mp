@@ -1,8 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { checkVersion } from '../check.mjs';
+import { checkQr } from '../qr-check.mjs';
+import { buildArticleHtml, buildArticleMd } from '../article.mjs';
 import { ARTICLE } from '../article-tokens.mjs';
 import { planDirections } from '../directions-plan.mjs';
 import { listThemes, themeLabel } from '../theme-registry.mjs';
@@ -82,7 +85,7 @@ test('case banner exists at 1600×720', () => {
 });
 
 test('theme specimens exist', () => {
-  for (const t of ['magazine', 'guofeng', 'mono', 'night-cyan', 'aurora', 'forest', 'ocean', 'cream', 'cyber', 'sky', 'rose', 'midnight', 'baize', 'ios', 'desk', 'bento', 'blueprint', 'promo']) {
+  for (const t of ['magazine', 'guofeng', 'mono', 'night-cyan', 'aurora', 'forest', 'ocean', 'cream', 'cyber', 'sky', 'rose', 'midnight', 'handbook', 'baize', 'ios', 'desk', 'bento', 'blueprint', 'promo']) {
     assert.ok(existsSync('assets/style-specimens/sheet-' + t + '.png'), 'missing specimen ' + t);
   }
   assert.ok(existsSync('assets/style-specimens/overview.png'));
@@ -184,17 +187,53 @@ test('qr encoder scales to longer URLs and svg has no stray markup', () => {
 });
 
 test('ending card renders a real QR (not a placeholder) and check flags missing target', () => {
-  const { buildCard } = require_visuals();
+  const { buildCard } = visualsModule;
   const real = buildCard({ variant: 'ending', title: '现在就能试', points: ['一句话出图'], cta: 'atlas.dev', qr: { url: 'https://atlas.dev', label: '扫码打开' } });
   assert.ok(real.includes('qrsvg'));
   assert.ok(!real.includes('qr placeholder'));
   const missing = buildCard({ variant: 'ending', title: '现在就能试', cta: 'atlas.dev' });
   assert.ok(!missing.includes('qrsvg'));
+
+  const tmp = mkdtempSync(join(tmpdir(), 'wechat-mp-qr-'));
+  try {
+    const badSpec = join(tmp, 'spec.json');
+    writeFileSync(badSpec, JSON.stringify({ cards: [{ variant: 'ending', title: '测试', qr: {} }] }), 'utf8');
+    const r = checkQr(tmp, badSpec);
+    assert.ok(r.errs.some((m) => m.includes('缺少二维码目标')), r.errs.join('; '));
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
 });
 
-function require_visuals() {
-  return visualsModule;
-}
+test('article table keeps row alignment and escapes attribute quotes', () => {
+  const art = {
+    title: '对比“引号”测试',
+    sections: [{
+      h: '方案对比',
+      figure: { src: 'images/fig1.png', cap: '图1：包含"引号"的图注' },
+      table: {
+        head: ['方案', '价格', '特点'],
+        rows: [['方案A', '免费', '开源'], ['方案B', '付费', '托管']],
+      },
+    }],
+  };
+  const html = buildArticleHtml(art);
+  assert.ok(html.includes('&quot;引号&quot;'), 'should escape double quotes in alt attribute');
+  assert.ok(html.indexOf('方案：方案A') < html.indexOf('价格：免费'));
+  assert.ok(html.indexOf('价格：免费') < html.indexOf('方案：方案B'));
+  const md = buildArticleMd(art);
+  assert.ok(md.includes('**方案**：方案A ｜ **价格**：免费 ｜ **特点**：开源'));
+});
+
+test('handbook card escapes unsafe colors and renders swatches', () => {
+  const html = visualsModule.buildCard({
+    variant: 'handbook',
+    title: ['设计规范'],
+    palette: [{ name: '纸白', hex: '#FAF6EF' }, { name: '非法色', hex: 'red;position:fixed' }],
+  });
+  assert.ok(html.includes('background:#FAF6EF'));
+  assert.ok(html.includes('background:transparent'));
+});
 
 test('directions demo has 3 thumbnails and a gate', () => {
   for (const id of ['A', 'B', 'C']) {

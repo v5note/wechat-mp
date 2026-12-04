@@ -1,15 +1,30 @@
 // scripts/visuals.mjs — 卡片视觉组件库（纯字符串拼装，输出 HTML 片段）
 // 所有组件遵守 references/image-design-system.md 的规范。
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { qrSvg } from './qr.mjs';
 import { join, dirname, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
+let _assetBaseDir = ROOT;
+export function setAssetBaseDir(dir){ _assetBaseDir = dir || ROOT; }
+
+export function resolveAssetPath(p, baseDir){
+  if(isAbsolute(p)) return p;
+  const fromRoot = join(ROOT, p);
+  if(existsSync(fromRoot)) return fromRoot;
+  const base = baseDir || _assetBaseDir;
+  if(base){
+    const fromBase = join(base, p);
+    if(existsSync(fromBase)) return fromBase;
+  }
+  return fromRoot;
+}
+
 // 把本地图片读成 data URI，避免相对路径在渲染临时目录里失效（真实品牌截图用）
-export function dataUri(p){
-  const abs = isAbsolute(p) ? p : join(ROOT, p);
+export function dataUri(p, baseDir){
+  const abs = resolveAssetPath(p, baseDir);
   const b = readFileSync(abs);
   const l = abs.toLowerCase();
   const mime = (l.endsWith('.jpg') || l.endsWith('.jpeg')) ? 'image/jpeg'
@@ -24,8 +39,17 @@ export function shotFrame(url, caption, src){
     (caption ? '<div class="shotcap">' + ic('search') + esc(caption) + '</div>' : '') + '</div>';
 }
 
-export function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-export function ic(name){ return '<svg class="ic"><use href="#ic-' + name + '"/></svg>'; }
+export function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+function safeToken(s){ return String(s == null ? '' : s).replace(/[^a-zA-Z0-9_-]/g, ''); }
+function safeColor(s){ const v = String(s == null ? '' : s).trim(); return /^#[0-9a-fA-F]{3,8}$/.test(v) ? v : 'transparent'; }
+export function ic(name){ return '<svg class="ic"><use href="#ic-' + safeToken(name) + '"/></svg>'; }
 export function hl(text, accent){
   text = String(text == null ? '' : text);
   if(!accent){ return esc(text); }
@@ -90,7 +114,8 @@ export function codeWindow(file, lines){
   var ls = lines || [];
   var big = ls.length <= 6;
   var body = ls.map(function(l, i){
-    var text = typeof l === 'string' ? esc(l) : '<span class="' + (l.cls||'') + '">' + esc(l.text) + '</span>';
+    var cls = typeof l === 'object' && l && l.cls ? String(l.cls).split(/\s+/).map(safeToken).filter(Boolean).join(' ') : '';
+    var text = typeof l === 'string' ? esc(l) : '<span class="' + cls + '">' + esc(l.text) + '</span>';
     return '<div class="cline"><span class="clno">' + (i + 1) + '</span><span class="cltx">' + text + '</span></div>';
   }).join('');
   return '<div class="code' + (big ? ' code-lg' : '') + '"><div class="cbar"><span class="bdot r"></span><span class="bdot y"></span><span class="bdot g"></span>' +
@@ -159,8 +184,6 @@ export function matrix(items, cols, compact){
 // ---------- checklist ----------
 export function checklist(items){
   var rows = (items||[]).map(function(x){
-    var t = typeof x === 'string' ? x : (x.t||'');
-    var b = typeof x === 'object' && x.b ? '<b>' + esc(x.b) + '</b>' : '';
     var txt = typeof x === 'string' ? esc(x) : (esc(x.t||'') + (x.b ? '<b>' + esc(x.b) + '</b>' : '') + (x.d ? esc(x.d) : ''));
     return '<div class="clrow"><div class="clbox">' + ic('check') + '</div><div class="cltxt">' + txt + '</div></div>';
   }).join('');
@@ -343,10 +366,12 @@ export function desktop(o){
 
 // ---------- bento / card wall ----------
 export function bento(items, cols, compact){
-  const c = cols || (items && items.length >= 6 ? 3 : 2);
-  const cells = (items || []).map(function(x, i){
+  const c = Number(cols) || (items && items.length >= 6 ? 3 : 2);
+  const cells = (items || []).map(function(x){
     // CSS 里 .bcell 基类用 ink/accent 作色块名，所以浅色主题的墨色块统一输出成 "ink solid"
-    const cls = 'bcell' + (x.span ? ' span' + x.span : '') + (x.tall ? ' tall' : '') + (x.tone === 'ink' ? ' ink solid' : (x.tone ? ' ' + x.tone : ''));
+    const span = x.span ? ' span' + safeToken(x.span) : '';
+    const tone = x.tone === 'ink' ? ' ink solid' : (x.tone ? ' ' + safeToken(x.tone) : '');
+    const cls = 'bcell' + span + (x.tall ? ' tall' : '') + tone;
     const head = x.icon ? '<div class="bico">' + ic(x.icon) + '</div>' : '';
     const num = x.num != null ? '<div class="bignum">' + esc(x.num) + '</div>' : '';
     const tags = (x.tags || []).length ? '<div class="btags">' + x.tags.map(function(t){ return '<span class="btag">' + esc(t) + '</span>'; }).join('') + '</div>' : '';
@@ -539,10 +564,7 @@ export function buildHandbook(c){
   if (c.hero) out += fillWrap(hero(c.hero), c.hero);
   // 色卡行：2–4 枚色块 + 名称 + 色号（真实色号来自 brand-spec/facts）
   if (c.palette && c.palette.length) {
-    out += '<div class="hb-swatches">' + c.palette.slice(0, 4).map(function(p){
-      return '<div class="sw"><div class="chip" style="background:' + esc(p.hex) + '"></div>' +
-        '<div class="sn">' + esc(p.name || '') + '</div><div class="shex">' + esc(p.hex || '') + '</div></div>';
-    }).join('') + '</div>';
+    out += swatchRow(c.palette);
   }
   // 要点胶囊：2–4 条可执行规则，关键词强调
   if (c.points && c.points.length) {
@@ -720,21 +742,20 @@ const COVER_LAYOUTS = {
 };
 
 export function buildCover(c){
-  var title = (c.title||[]).map(function(l){ return hl(l, c.accent); }).join('<br>');
+  var titleLines = Array.isArray(c.title) ? c.title : (c.title ? [c.title] : []);
+  var title = titleLines.map(function(l){ return hl(l, c.accent); }).join('<br>');
   var out = '<div class="col covercard" style="gap:0">';
   if(c.eyebrow){ out += layoutEyebrow(c); }
-  out += '<h1 class="' + hookClass(c.title) + '" style="margin-top:' + (c.eyebrow ? '18px' : '0') + '">' + title + '</h1>';
+  out += '<h1 class="' + hookClass(titleLines) + '" style="margin-top:' + (c.eyebrow ? '18px' : '0') + '">' + title + '</h1>';
   if(c.prize){ out += '<div class="prize">' + esc(c.prize) + '</div>'; }
   if(c.sub){ out += '<div class="sub mt-s">' + esc(c.sub) + '</div>'; }
   if(c.kicker){ out += '<div class="kpay">' + (c.kickerPill === false ? '<div class="kicker">' + esc(c.kicker) + '</div>' : '<div class="kicker pill">' + esc(c.kicker) + '</div>') + '</div>'; }
   if(c.cue){ out += '<div class="scrollcue"><i></i><span>' + esc(c.cue) + '</span></div>'; }
   var layoutFn = c.layout && COVER_LAYOUTS[c.layout];
-  if(layoutFn){ out += '<div class="vis">' + layoutFn(c) + '</div>'; }
-  else {
   out += '<div class="vis">';
-  if(c.hero){ out += hero(c.hero); }
+  if(layoutFn){ out += layoutFn(c); }
+  else if(c.hero){ out += hero(c.hero); }
   else if(c.thumbs){ out += coverThumbs(c.thumbs); }
-  }
   if(c.tags){ out += '<div class="tags' + (c.hero || c.thumbs || c.layout ? ' mt-m' : '') + '">' + c.tags.map(function(t){ return badgePill(t); }).join('') + '</div>'; }
   out += '</div></div>';
   return out;
@@ -773,7 +794,7 @@ export function swatchRow(items){
   var list = (items || []).slice(0, 4);
   if (!list.length) return '';
   return '<div class="hb-swatches">' + list.map(function(p){
-    return '<div class="sw"><div class="chip" style="background:' + esc(p.hex) + '"></div>' +
+    return '<div class="sw"><div class="chip" style="background:' + safeColor(p.hex) + '"></div>' +
       '<div class="sn">' + esc(p.name || '') + '</div><div class="shex">' + esc(p.hex || '') + '</div></div>';
   }).join('') + '</div>';
 }

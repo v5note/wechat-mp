@@ -1,8 +1,8 @@
 // scripts/chrome.mjs — 无头 Chrome 渲染 + 资源注入（供 render.mjs / build.mjs / preview.mjs 共用）
-import { readFileSync, writeFileSync, existsSync, rmSync, mkdirSync, mkdtempSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, rmSync, mkdirSync, mkdtempSync, accessSync, constants } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { dirname, join, resolve, delimiter } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -20,25 +20,45 @@ const CANDIDATES = [
   'google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'msedge',
 ];
 
+function findInPath(bin) {
+  const dirs = String(process.env.PATH || '').split(delimiter).filter(Boolean);
+  const exts = process.platform === 'win32' ? ['', '.exe', '.cmd', '.bat'] : [''];
+  for (const d of dirs) {
+    for (const ext of exts) {
+      const p = join(d, bin + ext);
+      try {
+        accessSync(p, process.platform === 'win32' ? constants.F_OK : constants.X_OK);
+        return p;
+      } catch { /* keep looking */ }
+    }
+  }
+  return null;
+}
+
+let _cachedChrome = null;
 export function chromePath() {
+  if (_cachedChrome && existsSync(_cachedChrome)) return _cachedChrome;
   for (const c of CANDIDATES) {
     if (!c) continue;
-    try {
-      if (c.includes('/')) { if (existsSync(c)) return c; continue; }
-      const out = execFileSync('bash', ['-lc', 'command -v ' + c], { encoding: 'utf8' }).trim();
-      if (out) return out;
-    } catch { /* keep looking */ }
+    if (c.includes('/') || c.includes('\\')) {
+      if (existsSync(c)) { _cachedChrome = c; return c; }
+      continue;
+    }
+    const found = findInPath(c);
+    if (found) { _cachedChrome = found; return found; }
   }
   throw new Error('找不到 Chrome/Chromium/Edge。请安装浏览器，或用 CHROME_BIN=/path/to/chrome 指定。');
 }
 
+let _cachedTokens = null;
+let _cachedSprite = null;
 export function injectAssets(html, extraCss = '') {
-  const tokens = readFileSync(join(ROOT, 'assets/tokens.css'), 'utf8');
-  const sprite = readFileSync(join(ROOT, 'assets/icons.svg'), 'utf8');
+  if (_cachedTokens == null) _cachedTokens = readFileSync(join(ROOT, 'assets/tokens.css'), 'utf8');
+  if (_cachedSprite == null) _cachedSprite = readFileSync(join(ROOT, 'assets/icons.svg'), 'utf8');
   return html
-    .split('{{BASE_CSS}}').join(tokens + (extraCss ? '\n' + extraCss : ''))
-    .split('{{ICON_SPRITE}}').join(sprite)
-    .split('<!--ICON_SPRITE-->').join(sprite);
+    .split('{{BASE_CSS}}').join(_cachedTokens + (extraCss ? '\n' + extraCss : ''))
+    .split('{{ICON_SPRITE}}').join(_cachedSprite)
+    .split('<!--ICON_SPRITE-->').join(_cachedSprite);
 }
 
 function extraFlags() {
@@ -53,7 +73,7 @@ function baseArgs(width, height, outAbs, tmp) {
     '--screenshot=' + outAbs,
     '--virtual-time-budget=1500',
     ...extraFlags(),
-    'file://' + tmp,
+    pathToFileURL(tmp).href,
   ];
 }
 
