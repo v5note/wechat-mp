@@ -31,6 +31,30 @@ const themes = [
   { theme: 'sky', label: 'sky · 亮蓝清单干货', column: '干货清单' },
   { theme: 'rose', label: 'rose · 浅红新开源', column: '新开源' },
   { theme: 'midnight', label: 'midnight · 深紫夜', column: '灵感清单' },
+  {
+    theme: 'handbook', label: 'handbook · 设计规范图鉴', column: '设计规范',
+    card: {
+      variant: 'handbook',
+      brand: 'vibecoding 设计工具手册',
+      vol: 'DESIGN HANDBOOK / VOL.01',
+      no: '01',
+      title: ['Atlas 极简工具站'],
+      accent: '极简工具站',
+      path: 'design-md/atlas/DESIGN.md',
+      fit: ['工具官网 /', '文档站 /', '极简落地页'],
+      hero: { type: 'desktop', app: 'Atlas', ui: 'list', size: 'sm' },
+      palette: [
+        { name: '纸白画布', hex: '#FAF6EF' },
+        { name: '深墨标题', hex: '#2C2418' },
+        { name: '陶土暖橙', hex: '#C0472F' },
+      ],
+      points: [
+        '浅暖底配深墨衬线标题，像翻一本设计杂志',
+        '每期一个序号一条规范，攒成可检索的图鉴',
+        '强调色只给关键词与主按钮，其余全部克制',
+      ],
+    },
+  },
   { theme: 'baize', label: 'baize · 白泽品牌紫', column: 'Agent 运行时' },
   {
     theme: 'ios', label: 'ios · 手机风格', column: '移动体验',

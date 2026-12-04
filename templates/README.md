@@ -43,6 +43,7 @@
 - **bento**：kicker / title / body / items[{t,d,icon,num,tags,span,tall,tone}] / cols / caption
 - **flowchart**：kicker / title / hero{type:flowchart} / caption
 - **promo**：promoBadge / title / accent / sub / hero{type:promo} / points[] / cta / qr
+- **handbook**（设计规范图鉴）：brand（报头左）/ vol（报头右期号）/ no（大序号）/ title[]+accent / path（来源路径）/ fit[]（适合做）/ hero（橱窗，真图优先）/ palette[{name,hex}]（2–4 枚，色号必须真实）/ points[]（2–4 条可执行规则）
 
 ## hero 视觉类型（hero.type）
 
@@ -64,6 +65,7 @@
 - **bento**：items[{t,d,icon,num,tags,span,tall,tone}] + cols
 - **flowchart**：start + steps[{t,d}] + decision{q,yes,no} + end + yesLabel/noLabel
 - **promo**：device(phone|desktop) + src（真实截图）+ tags + price + priceNote
+- **swatches**：items[{name,hex}]（色卡行，2–4 枚；色号必须真实）
 - **coverthumb**：src（本地图片路径）——视频号封面里把首图缩成构图帧，保证首帧与贴图首图一致
 
 图标名见 [../assets/icons/README.md](../assets/icons/README.md)。

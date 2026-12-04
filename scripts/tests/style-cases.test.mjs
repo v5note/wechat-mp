@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 const list = JSON.parse(readFileSync('references/style-cases/cases.json', 'utf8'));
 
 test('style cases are registered with every reference URL', () => {
-  assert.ok(Array.isArray(list.cases) && list.cases.length === 35, 'expected 35 cases, got ' + (list.cases || []).length);
+  assert.ok(Array.isArray(list.cases) && list.cases.length === 36, 'expected 36 cases, got ' + (list.cases || []).length);
   const ids = new Set();
   for (const c of list.cases) {
     assert.match(c.url, /^https:\/\/mp\.weixin\.qq\.com\/s\/[A-Za-z0-9_-]+$/, 'bad url: ' + c.url);

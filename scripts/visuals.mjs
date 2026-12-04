@@ -518,11 +518,46 @@ export function buildPromo(c){
   return out;
 }
 
-export const CARD_VARIANTS = ['cover', 'point', 'diagram', 'compare', 'list', 'grid', 'stat', 'quote', 'ending', 'phone', 'desktop', 'bento', 'flowchart', 'promo'];
+// ---------- design-handbook card（设计规范图鉴） ----------
+// 版面骨架来自 references/style-cases「design-handbook」：报头 + 大序号 + 界面橱窗 + 三色色卡 + 要点胶囊
+// 每张卡讲一条设计规范：no+name 是条目号，show 是界面橱窗（真图优先），palette 是色卡，points 是可执行规则
+export function buildHandbook(c){
+  var out = '';
+  // 报头：左「栏目名」右「VOL 期号」，一条粗横线压底
+  out += '<div class="hb-head"><span>' + esc(c.brand || '设计工具手册') + '</span><span class="hbr">' + esc(c.vol || 'DESIGN HANDBOOK') + '</span></div>';
+  // 序号行：大衬线序号 + 条目名（衬线，强调色走 .hl）+ 右侧「适合做」竖线块
+  var noHtml = '<span class="no">' + esc(c.no || '01') + '</span><span class="no-sep">/</span>';
+  var titleHtmlHb = '<span class="hb-title">' + titleHtml(c.title || '', c.accent) + '</span>';
+  if (c.path) titleHtmlHb += '<div class="hb-path">' + esc(c.path) + '</div>';
+  titleHtmlHb = '<div class="hb-notxt">' + titleHtmlHb + '</div>';
+  var fitHtml = '';
+  if (c.fit && c.fit.length) {
+    fitHtml = '<div class="hb-fit"><span class="fb">适合做：</span>' + c.fit.map(function(f){ return '<span>' + esc(f) + '</span>'; }).join('') + '</div>';
+  }
+  out += '<div class="hb-no-row"><div class="hb-no">' + noHtml + titleHtmlHb + '</div>' + fitHtml + '</div>';
+  // 主视觉橱窗：hero 交给通用分发（真图 shot / 桌面窗 / 代码窗均可），占满中段
+  if (c.hero) out += fillWrap(hero(c.hero), c.hero);
+  // 色卡行：2–4 枚色块 + 名称 + 色号（真实色号来自 brand-spec/facts）
+  if (c.palette && c.palette.length) {
+    out += '<div class="hb-swatches">' + c.palette.slice(0, 4).map(function(p){
+      return '<div class="sw"><div class="chip" style="background:' + esc(p.hex) + '"></div>' +
+        '<div class="sn">' + esc(p.name || '') + '</div><div class="shex">' + esc(p.hex || '') + '</div></div>';
+    }).join('') + '</div>';
+  }
+  // 要点胶囊：2–4 条可执行规则，关键词强调
+  if (c.points && c.points.length) {
+    out += '<div class="hb-points">' + c.points.slice(0, 4).map(function(p){
+      return '<div class="pill">' + ic('check') + '<span>' + hl(p, c.accent) + '</span></div>';
+    }).join('') + '</div>';
+  }
+  return out;
+}
+
+export const CARD_VARIANTS = ['cover', 'point', 'diagram', 'compare', 'list', 'grid', 'stat', 'quote', 'ending', 'phone', 'desktop', 'bento', 'flowchart', 'promo', 'handbook'];
 
 // ---------- generic hero dispatcher ----------
 // 面板类主视觉：高度跟内容（.fill.fit），由 .main 垂直居中；设备类保持 .fill 撑满。
-const FIT_TYPES = new Set(['code','kv','checklist','blist','matrix','stats','steps','stack','flow','tiles','ring','compare','flowchart']);
+const FIT_TYPES = new Set(['code','kv','checklist','blist','matrix','stats','steps','stack','flow','tiles','ring','compare','flowchart','swatches']);
 export function fillWrap(heroHtml, heroObj){
   return '<div class="fill' + (heroObj && FIT_TYPES.has(heroObj.type) ? ' fit' : '') + '">' + heroHtml + '</div>';
 }
@@ -545,7 +580,7 @@ export function hero(h){
   if(h.type === 'bento'){ return bento(h.items, h.cols, h.compact); }
   if(h.type === 'flowchart'){ return flowchart(h); }
   if(h.type === 'promo'){ return promoStage(h); }
-  if(h.type === 'compare'){ return compareBlock(h.left || {}, h.right || {}); }
+  if(h.type === 'swatches'){ return swatchRow(h.items); }
   if(h.type === 'shot'){ return shotFrame(h.url, h.caption, h.src); }
   if(h.type === 'coverthumb'){ return '<div class="coverthumb"><img src="' + dataUri(h.src) + '"></div>'; }
   return '';
@@ -733,6 +768,16 @@ function cmpCol(side, cls){
 }
 export function compareBlock(left, right){ return '<div class="cmp">' + cmpCol(left, 'old') + cmpCol(right, 'new') + '</div>'; }
 
+// 色卡行（design-handbook）：2–4 枚「色块 + 名称 + 色号」，色号必须真实（来自 brand-spec / facts）
+export function swatchRow(items){
+  var list = (items || []).slice(0, 4);
+  if (!list.length) return '';
+  return '<div class="hb-swatches">' + list.map(function(p){
+    return '<div class="sw"><div class="chip" style="background:' + esc(p.hex) + '"></div>' +
+      '<div class="sn">' + esc(p.name || '') + '</div><div class="shex">' + esc(p.hex || '') + '</div></div>';
+  }).join('') + '</div>';
+}
+
 export function buildCompare(c){
   var out = '';
   if(c.title){ out += '<h2 class="headline sm">' + titleHtml(c.title, c.accent) + '</h2>'; }
@@ -825,5 +870,6 @@ export function buildCard(c){
   if(c.variant === 'bento') return buildBento(c);
   if(c.variant === 'flowchart') return buildFlowchart(c);
   if(c.variant === 'promo') return buildPromo(c);
+  if(c.variant === 'handbook') return buildHandbook(c);
   return '<h2 class="headline sm">' + hl(c.title||'', c.accent) + '</h2>';
 }

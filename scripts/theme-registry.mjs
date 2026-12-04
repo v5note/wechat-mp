@@ -22,6 +22,7 @@ const LABELS = {
   'sky': '亮蓝清单干货',
   'rose': '浅红新开源',
   'midnight': '深紫夜',
+  'handbook': '设计规范图鉴',
   'baize': '白泽品牌紫',
   'ios': '手机风格（iOS）',
   'desk': '电脑风格（桌面）',

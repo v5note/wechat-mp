@@ -2,7 +2,7 @@
 
 > 主题只决定**视觉令牌**（底/面/字/强调/纹理）；风格 = 主题 + 版面骨架 + 语气，见 [style-catalog](style-catalog.md)。
 
-当前内置 **20 套主题**（`assets/tokens.css`）：基础 2 套 + 参考风格 10 套 + 画面风格 5 套 + 可选扩展 3 套。要加新主题，**只改令牌，不改组件**。
+当前内置 **21 套主题**（`assets/tokens.css`）：基础 2 套 + 参考风格 11 套 + 画面风格 5 套 + 可选扩展 3 套。要加新主题，**只改令牌，不改组件**。
 
 ## 主题清单
 
@@ -20,6 +20,7 @@
 | sky | 亮蓝清单干货 | `#E8F2FF` | `#1B6BFF` | [sheet-sky.png](../assets/style-specimens/sheet-sky.png) |
 | rose | 浅红新开源 | `#FBECEE` | `#E11D48` | [sheet-rose.png](../assets/style-specimens/sheet-rose.png) |
 | midnight | 深紫夜 | `#12102E` | `#8B7CFF` | [sheet-midnight.png](../assets/style-specimens/sheet-midnight.png) |
+| handbook | 设计规范图鉴 | `#FAF6EF` | `#C0472F` | [sheet-handbook.png](../assets/style-specimens/sheet-handbook.png) |
 | baize | 白泽品牌紫 | `#F4F2FF` | `#6255D7` | [sheet-baize.png](../assets/style-specimens/sheet-baize.png) |
 | magazine | 杂志米色 | `#F7F3EC` | `#B4472F` | [sheet-magazine.png](../assets/style-specimens/sheet-magazine.png) |
 | guofeng | 国风墨朱 | `#1B1712` | `#B23A2E` | [sheet-guofeng.png](../assets/style-specimens/sheet-guofeng.png) |

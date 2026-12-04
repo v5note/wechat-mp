@@ -289,8 +289,9 @@
 | 流程图 | `flowchart` | start / steps[{t,d}] / decision{q,yes,no} / end | 2–4 步 + 1 判断；高 ≥900 的配图 |
 | 产品舞台 | `promo` | device(phone/desktop) / src / tags / price / priceNote | 一屏一产品一价格；卖点 ≤3 |
 | 真实截图 | `shot` | url / src / caption | **有真图必须用它**：用户/官方截图存 `ref/`，src 填仓库根相对路径；禁自绘示意 UI 顶替（结构图除外）；图注标来源 |
+| 色卡行 | `swatches` | items[{name,hex}] | 2–4 枚「色块+名称+色号」；**色号必须真实**（brand-spec/facts），浅色块靠边框保持可见 |
 
-对应卡片变体 `cover` / `point` / `diagram` / `compare` / `list` / `grid` / `stat` / `quote` / `ending` / `phone` / `desktop` / `bento` / `flowchart` / `promo` 已在 `scripts/visuals.mjs` 注册，字段见 [style-catalog](style-catalog.md) 第 1 节。
+对应卡片变体 `cover` / `point` / `diagram` / `compare` / `list` / `grid` / `stat` / `quote` / `ending` / `phone` / `desktop` / `bento` / `flowchart` / `promo` / `handbook` 已在 `scripts/visuals.mjs` 注册，字段见 [style-catalog](style-catalog.md) 第 1 节。
 
 ## 12. 画面风格尺寸与安全区
 

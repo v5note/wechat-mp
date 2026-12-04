@@ -1,6 +1,6 @@
 ---
 name: wechat-mp
-description: 微信公众号内容生产工坊（贴图 + 长文 + 可选视频号）。当用户要把一个主题、项目、教程或复盘做成公众号内容，说「写公众号」「做个贴图」「生成公众号文章」「按某篇公众号的风格出一版」「出一套公众号样例」「配个视频号/口播」，或给定主题要标题备选 / 摘要 / 正文 / 配图 / 发布清单时使用。内置 20 套主题、6 类画面风格（手机/电脑/卡片/流程图/产品宣传图）、8 种文章骨架与体裁路由：从 35 张贴图、15 篇文章、3 个视频号及 9 篇补充参考中提炼风格库，按主题自动推荐版式。默认交付 2 版本（深色科技 + 浅色清新）× 2 格式（贴图 + 文章）= 4 个样例；可选手机/电脑/流程图/宣传图套图与视频号（口播稿 + 分镜 + 竖版封面）。配图用 HTML 模板 + 无头 Chrome 统一渲染成 PNG，规格受控。
+description: 微信公众号内容生产工坊（贴图 + 长文 + 可选视频号）。当用户要把一个主题、项目、教程或复盘做成公众号内容，说「写公众号」「做个贴图」「生成公众号文章」「按某篇公众号的风格出一版」「出一套公众号样例」「配个视频号/口播」，或给定主题要标题备选 / 摘要 / 正文 / 配图 / 发布清单时使用。内置 21 套主题、6 类画面风格（手机/电脑/卡片/流程图/产品宣传图）、8 种文章骨架与体裁路由：从 36 张贴图、15 篇文章、3 个视频号及 9 篇补充参考中提炼风格库，按主题自动推荐版式。默认交付 2 版本（深色科技 + 浅色清新）× 2 格式（贴图 + 文章）= 4 个样例；可选手机/电脑/流程图/宣传图套图与视频号（口播稿 + 分镜 + 竖版封面）。配图用 HTML 模板 + 无头 Chrome 统一渲染成 PNG，规格受控。
 allowed-tools: Bash, Read, Write, Edit, Glob, Grep
 metadata:
   author: "wechat-mp"
@@ -25,7 +25,7 @@ metadata:
 
 | 文件 | 作用 |
 |---|---|
-| [references/style-catalog.md](references/style-catalog.md) | **风格库 + 智能路由**：6 类画面风格、16 种贴图风格（20 套主题）、8 种文章骨架、3 种视频形式，及「输入→风格」查表 |
+| [references/style-catalog.md](references/style-catalog.md) | **风格库 + 智能路由**：6 类画面风格、16 种贴图风格（21 套主题）、8 种文章骨架、3 种视频形式，及「输入→风格」查表 |
 | [references/image-design-system.md](references/image-design-system.md) | 图片硬规格：画布/安全区/字号阶/卡片原型/视觉组件 |
 | [references/article-format.md](references/article-format.md) | 文章排版与「开源项目推荐/横评/复盘」等骨架 |
 
@@ -149,8 +149,8 @@ metadata:
 
 ## 目录导览
 
-- [references/style-catalog.md](references/style-catalog.md) — **风格库 + 智能路由**（6 类画面风格 / 16 贴图风格 / 20 套主题 / 8 文章骨架 / 3 视频形式 / 参考索引）。
-- [references/image-design-system.md](references/image-design-system.md) — 图片硬规格：画布/栅格/安全区、20 套主题令牌、字号阶、10 种卡片原型、视觉组件、画面尺寸、正反例。
+- [references/style-catalog.md](references/style-catalog.md) — **风格库 + 智能路由**（6 类画面风格 / 16 贴图风格 / 21 套主题 / 8 文章骨架 / 3 视频形式 / 参考索引）。
+- [references/image-design-system.md](references/image-design-system.md) — 图片硬规格：画布/栅格/安全区、21 套主题令牌、字号阶、10 种卡片原型、视觉组件、画面尺寸、正反例。
 - [references/article-format.md](references/article-format.md) — 文章排版参数、结构、骨架、Markdown/内联 HTML 规则。
 - [references/content-playbook.md](references/content-playbook.md) — 标题/摘要/导语/小标题/配图配文/CTA 公式与实战范式。
 - [references/video-format.md](references/video-format.md) — **视频号（可选）**：规格、3 种形式、`spec.video` 字段、自检。
@@ -160,7 +160,7 @@ metadata:
 - [references/directions.md](references/directions.md) — **可选增强**：方向提案与 `方向确认.md`。
 - [references/polish-loop.md](references/polish-loop.md) — 截图打磨环与 `polish-log.md`。
 - [references/materials.md](references/materials.md) — **可选增强**：素材分档 T0/T1/T2。
-- [references/styles.md](references/styles.md) — 20 套主题清单（含手机/电脑/卡片/流程图/宣传图）与加主题步骤。
+- [references/styles.md](references/styles.md) — 21 套主题清单（含手机/电脑/卡片/流程图/宣传图）与加主题步骤。
 - [templates/](templates/) — card / article-cover / article-cover-square / diagram / video-cover / article-body。
 - [scripts/](scripts/) — render.mjs、build.mjs、check.mjs、preview.mjs、route.mjs（智能路由）、gen-specimens.mjs、directions.mjs、directions-plan.mjs、theme-registry.mjs、video.mjs。
 - [assets/](assets/) — `tokens.css`（15 套主题 + 组件）、`icons.svg`、`style-specimens/`（主题样张）。
@@ -212,7 +212,7 @@ metadata:
 - **功能不编造**：写产品功能时只参考**代码、文档、截图**里已有的内容，采信优先级 **代码 > 文档 > 截图**；材料里没有的功能不写，规划中的必须标「规划中」。每条功能在 `facts.md` 落档出处（文件路径），`polish-loop` 目检时逐条对照材料核对。
 - **反模板装饰**：非序列不用 01/02/03；不用中点式「A · B · C」；不把全大写小标签当装饰；`NEW`/`免费` 这类徽章只在 brief 明确需要时才加。
 - **首图是钩子**：封面卡标题用 `hook` 字号阶（116/104/92px，比内页大 1–2 档），首行放结果或反常；必须有 `thumbs` 首屏预览（「往下还有」+ 关键词缩略）或真实截图主视觉；缩到 320px 宽仍能读出一句结论。
-- **首图版式从参考库里挑**：8 种版面骨架（工具速评 / 深色技术 / 手绘标注 / 彩色格 / 叠层宣言 / 样张拼贴 / 单图知识海报 / 红系拼贴）见 [style-cases](references/style-cases/README.md)，用 `cards[0].layout` 指定，详见 [image-design-system](references/image-design-system.md) 4.1。
+- **首图版式从参考库里挑**：9 种版面骨架（工具速评 / 深色技术 / 手绘标注 / 彩色格 / 叠层宣言 / 样张拼贴 / 单图知识海报 / 红系拼贴 / 设计规范图鉴）见 [style-cases](references/style-cases/README.md)，用 `cards[0].layout` 指定，详见 [image-design-system](references/image-design-system.md) 4.1。
 - **两版一浅一深**：默认两版必须一个深色系主题、一个浅色系主题，**不许两个浅色或两个深色**，也不许同色系近亲搭配（见上方「配色铁律」）。
 - **两版不是换皮**：至少一版的卡片顺序、主视觉类型或文体不同；只换配色/语气不算两版。
 - **两版一次校验**：`node scripts/validate-pair.mjs --all`（或成对跑 `check.mjs`）必须 0 fail，配色与结构两条同时过。

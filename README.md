@@ -8,7 +8,7 @@
 ![wechat-mp · 微信公众号内容工坊](assets/banner.svg)
 
 **把一个主题做成「能直接发」的公众号内容**：贴图套图 + 图文长文（+ 可选视频号），**默认 2 个版本 × 2 种格式 = 4 个样例**。
-内置 **20 套主题、6 类画面风格**（手机 / 电脑 / 卡片 / 流程图 / 产品宣传图 / 纯贴图）与**体裁智能路由**（从 35 张贴图、15 篇文章、3 个视频号及 9 篇补充参考中提炼），所有配图走同一套**图片设计规范**，
+内置 **21 套主题、6 类画面风格**（手机 / 电脑 / 卡片 / 流程图 / 产品宣传图 / 纯贴图）与**体裁智能路由**（从 36 张贴图、15 篇文章、3 个视频号及 9 篇补充参考中提炼），所有配图走同一套**图片设计规范**，
 所有长文走同一套**文章格式规范**——风格稳定、可复现，不靠临场发挥。
 
 > 这是一个 **Agent Skill**。把它装进你的 AI Agent，说一句「把这个主题做成公众号」，它就会按本仓库的规范产出成品。
@@ -64,7 +64,7 @@
 ## 特性
 
 - ✅ **一键四样例**：2 版本（深色科技版 / 浅色清新版）× 2 格式（贴图 / 文章）= 4 个公众号样例。
-- ✅ **风格库 + 智能路由**：20 套主题（深色/浅绿/深蓝/米色/霓虹/亮蓝/浅红/手机/电脑/卡片/流程图/宣传图…）× 16 种贴图风格 × 8 种文章骨架，按题材自动推荐，见 [style-catalog](references/style-catalog.md)。
+- ✅ **风格库 + 智能路由**：21 套主题（深色/浅绿/深蓝/米色/霓虹/亮蓝/浅红/设计规范图鉴/手机/电脑/卡片/流程图/宣传图…）× 16 种贴图风格 × 8 种文章骨架，按题材自动推荐，见 [style-catalog](references/style-catalog.md)。
 - ✅ **六类画面风格**：手机真机框、桌面窗口、Bento 卡片墙、判断流程图、产品宣传海报；一套 `spec.json` 切换，见 [style-catalog](references/style-catalog.md) 第 1 节。
 - ✅ **可选视频号产出**：`spec.video` 生成竖版封面（1080×1920）+ 口播稿 + 分镜表，见 [video-format](references/video-format.md)。
 - ✅ **内容与版式分离**：改一个 `spec.json` 即可整体重出，文案与图片同源。
@@ -111,7 +111,7 @@
 
 ![参考风格案例头图](assets/case-banner.png)
 
-从上面的参考素材提炼风格后，仓库另附 6 个高完成度案例（除白泽为真实产品外，其余为演示虚构项目，用于展示版式与写法）；外加 1 个**自举案例**：用这套管线给 wechat-mp 自己做一期公众号（两版一深一浅）。
+从上面的参考素材提炼风格后，仓库另附 7 个高完成度案例（除白泽为真实产品外，其余为演示虚构项目，用于展示版式与写法）；外加 1 个**自举案例**：用这套管线给 wechat-mp 自己做一期公众号（两版一深一浅）。
 
 | 案例 | 风格 | 体裁 | 产出 |
 |---|---|---|---|
@@ -121,12 +121,14 @@
 | [baize-baize](examples/cases/baize-baize/) | 白泽品牌紫（baize，**真实产品**） | Agent 运行时推荐 | 9 张贴图（真实后台截图）+ 1465 字文章 + 视频号 |
 | [cyber-agentbench](examples/cases/cyber-agentbench/) | 暗黑霓虹合集（cyber） | 合集 / 榜单 | 6 张贴图 + 928 字文章 + 视频号 |
 | [style-gallery](examples/cases/style-gallery/) | 产品宣传图（promo）+ 五类画面 | 产品宣发 / 手机 / 电脑 / 卡片 / 流程图 | 9 张贴图 + 1625 字文章 + 4 张配图 |
+| [handbook-alchemy](examples/cases/handbook-alchemy/) | 设计规范图鉴（handbook） | 设计规范拆解 / 连载图鉴 | 9 张贴图（大序号 + 橱窗 + 色卡）+ 1321 字文章 |
 | [wechat-mp-self](examples/cases/wechat-mp-self/) | ocean 深色 + sky 浅色（**自举：给本项目自己做**，一深一浅） | 项目推荐 / 清单 | 16 张贴图（两版各 8）+ 1518 与 1405 字文章 + 两个视频号 |
 
 ![深度绿色开源案例贴图墙](examples/cases/forest-stackbase/overview.png)
 ![白泽真实案例贴图墙](examples/cases/baize-baize/overview.png)
 ![霓虹合集案例贴图墙](examples/cases/cyber-agentbench/overview.png)
 ![六类画面风格案例贴图墙](examples/cases/style-gallery/overview.png)
+![设计规范图鉴案例贴图墙](examples/cases/handbook-alchemy/overview.png)
 ![自举案例：给本项目自己做一期公众号](examples/cases/wechat-mp-self/overview.png)
 
 > 头图由 `node scripts/case-banner.mjs` 生成（1600×720），素材取自 6 个案例的封面卡。
@@ -135,7 +137,7 @@
 
 ![主题样张总览](assets/style-specimens/overview.png)
 
-**这些是可选增强，不跑也能正常产出两版四样例。** 20 套主题样张由 `node scripts/gen-specimens.mjs` 真实渲染生成；三方向提案示例见 [directions.png](examples/demo/directions/directions.png)，半自动生成示例见 [directions-auto/directions.png](examples/demo/directions-auto/directions.png)。
+**这些是可选增强，不跑也能正常产出两版四样例。** 21 套主题样张由 `node scripts/gen-specimens.mjs` 真实渲染生成；三方向提案示例见 [directions.png](examples/demo/directions/directions.png)，半自动生成示例见 [directions-auto/directions.png](examples/demo/directions-auto/directions.png)。
 
 ## 安装
 
@@ -179,7 +181,7 @@ node scripts/build.mjs --spec examples/demo/v1-dark.spec.json  --out examples/de
 node scripts/build.mjs --spec examples/demo/v2-light.spec.json --out examples/demo/v2-light
 ```
 
-（可选增强）生成全部 20 套主题样张 / 三方向提案：
+（可选增强）生成全部 21 套主题样张 / 三方向提案：
 
 ```bash
 node scripts/gen-specimens.mjs
@@ -240,7 +242,7 @@ v1-dark/
 
 | 字段 | 说明 |
 |---|---|
-| `theme` | 20 套主题之一：`dark` / `light` / `aurora` / `forest` / `ocean` / `cream` / `cyber` / `sky` / `rose` / `midnight` / `baize` / `ios` / `desk` / `bento` / `blueprint` / `promo` / `magazine` / `guofeng` / `mono` / `night-cyan`（见 [styles](references/styles.md)） |
+| `theme` | 21 套主题之一：`dark` / `light` / `aurora` / `forest` / `ocean` / `cream` / `cyber` / `sky` / `rose` / `midnight` / `handbook` / `baize` / `ios` / `desk` / `bento` / `blueprint` / `promo` / `magazine` / `guofeng` / `mono` / `night-cyan`（见 [styles](references/styles.md)） |
 | `accent` / `accent2` | 主题强调色 |
 | `brand` | `{ name, logo, logoImg, column, site }`；`logoImg` 为本地图片路径时渲染真实 logo |
 | `titles` | `{ article[], image[], recommend }` |
@@ -264,7 +266,7 @@ wechat-mp/
 ├── SKILL.md               # 技能主文件：触发条件、输出契约、工作流、硬性约定
 ├── assets/
 │   ├── banner.svg         # README banner（另有 banner.png）
-│   ├── tokens.css         # 20 套主题令牌 + 卡片 / 视觉组件（手机/电脑/卡片/流程图/宣传图）样式
+│   ├── tokens.css         # 21 套主题令牌 + 卡片 / 视觉组件（手机/电脑/卡片/流程图/宣传图）样式
 │   ├── icons.svg          # 图标 sprite
 │   ├── icons/README.md    # 图标用法与清单
 │   ├── case-banner.png    # README 案例区头图（1600×720）
@@ -294,7 +296,7 @@ wechat-mp/
 │   ├── case-banner.mjs    # 生成 README 案例区头图
 │   ├── card-render.mjs    # 单卡渲染（样张 / 方向缩略图共用）
 │   ├── sheet.mjs          # 多图拼对照图
-│   ├── gen-specimens.mjs  # 生成全部 20 套主题/画面风格样张
+│   ├── gen-specimens.mjs  # 生成全部 21 套主题/画面风格样张
 │   ├── directions.mjs     # 三方向缩略图 + 方向确认.md
 │   ├── directions-plan.mjs # 主题 → 3 套候选配置（半自动）
 │   ├── theme-registry.mjs # 从 tokens.css + 样张读主题
@@ -322,7 +324,7 @@ export CHROME_BIN="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 | 文档 | 内容 |
 |---|---|
 | [style-catalog.md](references/style-catalog.md) | **风格库 + 智能路由**：6 类画面风格 / 16 贴图风格 / 8 文章骨架 / 3 视频形式 / 参考索引 |
-| [image-design-system.md](references/image-design-system.md) | 图片样式规范：尺寸 / 栅格 / 安全区 / 20 套主题令牌 / 字号阶 / 卡片原型 / 视觉组件 / 正反例 |
+| [image-design-system.md](references/image-design-system.md) | 图片样式规范：尺寸 / 栅格 / 安全区 / 21 套主题令牌 / 字号阶 / 卡片原型 / 视觉组件 / 正反例 |
 | [article-format.md](references/article-format.md) | 文章格式规范：微信排版参数 / 结构 / 8 种文章骨架 / 内联 HTML 规则 |
 | [content-playbook.md](references/content-playbook.md) | 文案公式：标题 / 摘要 / 导语 / CTA / 8 类大纲与实战范式 |
 | [publish-checklist.md](references/publish-checklist.md) | 发布清单 + 交付前自检 |
@@ -331,7 +333,7 @@ export CHROME_BIN="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 | [directions.md](references/directions.md) | 方向提案门与 `方向确认.md` |
 | [polish-loop.md](references/polish-loop.md) | 截图打磨环与 `polish-log.md` |
 | [materials.md](references/materials.md) | 素材分档（程序化 / 真实资产 / 生成图） |
-| [styles.md](references/styles.md) | 20 套主题清单与加主题步骤 |
+| [styles.md](references/styles.md) | 21 套主题清单与加主题步骤 |
 | [video-format.md](references/video-format.md) | **视频号（可选）**：规格 / 3 种形式 / `spec.video` 字段 / 自检 |
 
 ## 常见问题

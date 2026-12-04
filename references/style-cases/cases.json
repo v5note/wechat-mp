@@ -113,6 +113,21 @@
     "倾斜卡片做产品拼贴",
     "底部 4 个图标 + 标题 + 一句话"
    ]
+  },
+  {
+   "id": "design-handbook",
+   "name": "设计规范图鉴",
+   "accounts": "vibecoding 设计工具手册（快乐的小阿芸）",
+   "look": "暖米纸底 + 报头（左栏目右 VOL 期号粗横线）+ 大衬线序号 + 衬线条目名（强调色点亮）+ 界面橱窗（真实官网截图/复刻界面）+ 三色色卡（名称+真实色号）+ 底部 2–4 条 ✓ 要点胶囊（可执行规则）",
+   "serve": "设计规范拆解、设计系统科普、大厂 UI 风格图鉴、DESIGN.md 解读——多期连载手册栏目",
+   "recipe": [
+    "报头：左栏目名右期号，一条粗横线压底",
+    "大衬线序号 + 条目名（衬线，强调色点亮关键词）+ 来源路径小注",
+    "右侧竖线块写「适合做」2–3 行",
+    "中段界面橱窗：真实官网截图优先（shot），无真图用示意窗并标注",
+    "三色色卡：色块 + 中文名 + 真实色号（hex 来自官方）",
+    "底部 2–4 条要点胶囊：✓ 起头的可执行规则，不写空话"
+   ]
   }
  ],
  "cases": [
@@ -430,6 +445,15 @@
    "style": "pin-red",
    "thumb": "assets/style-cases/pin-red/pin-ui-lead.jpg",
    "note": "红色图片主题；仓库只保存这一张作对照，其余只记结构"
+  },
+  {
+   "id": "sc-36",
+   "url": "https://mp.weixin.qq.com/s/FanoRq98LUigIwD86f8G7g",
+   "title": "大厂设计规范 · 真实色号（10 期连载）",
+   "project": "vibecoding 设计工具手册 VOL.03",
+   "style": "design-handbook",
+   "thumb": null,
+   "note": "用户提供 6 张样图（Apple/Linear/Claude/Airbnb/Cursor/Figma 六期），只归纳版面结构，不复制内容；已蒸馏为主题 handbook + 变体 handbook"
   }
  ]
 }

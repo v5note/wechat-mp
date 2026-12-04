@@ -12,9 +12,9 @@ export function buildIndexMd(list) {
   const byStyle = new Map(list.styles.map((s) => [s.id, { ...s, cases: [] }]));
   list.cases.forEach((c) => { const hit = byStyle.get(c.style); if (hit) hit.cases.push(c); });
   const L = [];
-  L.push('# 贴图首图参考（35 篇 · 8 种风格）');
+  L.push('# 贴图首图参考（36 篇 · 9 种风格）');
   L.push('');
-  L.push('> 来源：用户提供的 35 条公众号贴图链接，采集于 ' + list.meta.collected + '。' + list.meta.method + '。');
+  L.push('> 来源：用户提供的 36 条公众号贴图链接，采集于 ' + list.meta.collected + '。' + list.meta.method + '。');
   L.push('> ' + list.meta.usage + '。');
   L.push('');
   L.push('![首图对照墙](overview.png)');
@@ -35,7 +35,7 @@ export function buildIndexMd(list) {
     L.push('- 本篇样本：' + byStyle.get(s.id).cases.map((c) => '[' + c.project + '](' + c.url + ')').join(' · '));
     L.push('');
   }
-  L.push('## 全部 35 篇');
+  L.push('## 全部 36 篇');
   L.push('');
   L.push('| # | 标题 | 项目 / 账号 | 风格 | 链接 |');
   L.push('|---|---|---|---|---|');
@@ -67,8 +67,8 @@ export function buildOverviewPng(list, out) {
     + '.bar span{font-size:15px;color:#C9D2E0;background:#161B24;border:1px solid #232B38;border-radius:999px;padding:7px 14px}'
     + '.foot{margin-top:22px;font-size:16px;color:#6C7789}'
     + '</style></head><body><div class="wrap">'
-    + '<h1>35 篇贴图首图 · 8 种版面风格</h1>'
-    + '<p class="sub">工具速评 · 深色技术 · 手绘标注 · 彩色格 · 叠层宣言 · 样张拼贴 · 单图知识海报 · 红系拼贴<br>从公众号图片消息（小绿书）的真实首图归纳，按结构归类，不按配色归类。</p>'
+    + '<h1>36 篇贴图首图 · 9 种版面风格</h1>'
+    + '<p class="sub">工具速评 · 深色技术 · 手绘标注 · 彩色格 · 叠层宣言 · 样张拼贴 · 单图知识海报 · 红系拼贴 · 设计规范图鉴<br>从公众号图片消息（小绿书）的真实首图归纳，按结构归类，不按配色归类。</p>'
     + '<div class="grid">' + cards + '</div>'
     + '<div class="bar">' + bar + '</div>'
     + '<div class="foot">仅归纳版面结构，不复制原图与内容 · 采集于 ' + list.meta.collected + '</div>'
